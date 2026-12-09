@@ -1,0 +1,4625 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover"/>
+  <meta name="theme-color" content="#1257E3"/>
+  <meta name="description" content="Tru Urunan v1.0.0 — Pencatatan Keuangan Urunan Isra Mi'raj Ponpes Raudhatut Thalibin."/>
+  <title>Tru Urunan v1.0.0 — Kas Urunan Isra Mi'raj Ponpes Raudhatut Thalibin</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+  <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet"/>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/react@18/umd/react.production.min.js" crossorigin></script>
+  <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js" crossorigin></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js" crossorigin></script>
+  <style>
+/* #T:C01 */
+:root {
+  /* Brand & Accent */
+  --tru-primary: #1257E3;
+  --tru-primary-hover: #0E46BD;
+  --tru-primary-pressed: #0B3A9E;
+  --tru-on-primary: #FFFFFF;
+
+  /* Surfaces */
+  --tru-surface: #FCFCFE;
+  --tru-surface-card: #FFFFFF;
+  --tru-surface-tray: #EEF2F8;
+  --tru-tint: #DCEBFD;
+  --tru-on-surface: #0B1220;
+  --tru-on-surface-variant: #5A6475;
+
+  /* Sky / Featured Gradient */
+  --tru-sky-top: #1552C8;
+  --tru-sky: #1B63D6;
+  --tru-sky-low: #4A90EA;
+  --tru-on-sky: #FFFFFF;
+  --tru-on-sky-variant: #EDF4FF;
+  --tru-sky-glass: rgba(11, 18, 32, 0.16);
+
+  /* Inverse & Hairlines */
+  --tru-inverse-surface: #0B1220;
+  --tru-inverse-surface-hover: #1B2740;
+  --tru-inverse-on-surface: #FFFFFF;
+  --tru-hairline: rgba(11, 18, 32, 0.08);
+  --tru-hairline-strong: rgba(11, 18, 32, 0.16);
+  --tru-outline: #7C8799;
+
+  /* Shadows & Glow */
+  --tru-shadow: rgba(18, 52, 120, 0.14);
+  --tru-glow: rgba(18, 87, 227, 0.28);
+
+  /* Semantic Status (Data Only) */
+  --tru-success: #176B39;
+  --tru-success-container: #DFF5E4;
+  --tru-warning: #92400E;
+  --tru-warning-container: #FEF3C7;
+  --tru-error: #C5221F;
+  --tru-error-container: #FDE7E5;
+
+  /* Typography */
+  --tru-font-display: "Figtree", "Inter", system-ui, -apple-system, sans-serif;
+  --tru-font-body: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+
+  /* Radii */
+  --tru-radius-xs: 6px;
+  --tru-radius-sm: 10px;
+  --tru-radius-md: 14px;
+  --tru-radius-lg: 20px;
+  --tru-radius-xl: 28px;
+  --tru-radius-pill: 999px;
+
+  /* Spacing & Motion */
+  --tru-space-xs: 4px;
+  --tru-space-sm: 8px;
+  --tru-space-md: 12px;
+  --tru-space-base: 16px;
+  --tru-space-lg: 24px;
+  --tru-space-xl: 32px;
+  --tru-ease: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html,
+body {
+  min-height: 100%;
+  margin: 0;
+  padding: 0;
+  font-family: var(--tru-font-body);
+  font-size: 16px;
+  line-height: 1.5;
+  background-color: var(--tru-surface);
+  color: var(--tru-on-surface);
+  -webkit-text-size-adjust: 100%;
+}
+
+/* Kontrak 320px: Nol Horizontal Scrollbar */
+body.tru-body {
+  min-width: 320px;
+  overflow-x: clip;
+  background-image:
+    linear-gradient(to right, rgba(11, 18, 32, 0.03) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(11, 18, 32, 0.03) 1px, transparent 1px);
+  background-size: 64px 64px;
+}
+
+.tru-num {
+  font-family: var(--tru-font-body);
+  font-variant-numeric: tabular-nums lining-nums;
+}
+
+.tru-heading {
+  font-family: var(--tru-font-display);
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+/* /#T:C01 */
+
+
+/* #T:C02 */
+.tru-container {
+  width: 100%;
+  max-width: 1200px;
+  margin-left: auto;
+  margin-right: auto;
+  padding-left: 16px;
+  padding-right: 16px;
+}
+
+@media (min-width: 768px) {
+  .tru-container {
+    padding-left: 24px;
+    padding-right: 24px;
+  }
+}
+
+.tru-skip-link {
+  position: fixed;
+  top: -100px;
+  left: 16px;
+  z-index: 100;
+  background: var(--tru-surface-card);
+  color: var(--tru-on-surface);
+  padding: 10px 18px;
+  border-radius: var(--tru-radius-pill);
+  border: 1px solid var(--tru-hairline-strong);
+  box-shadow: 0 12px 24px -8px var(--tru-shadow);
+  font-weight: 500;
+  font-size: 14px;
+  transition: top 160ms var(--tru-ease);
+}
+
+.tru-skip-link:focus {
+  top: 16px;
+}
+
+/* Tray & Card Architecture */
+.tru-card-tray {
+  background-color: var(--tru-surface-tray);
+  border-radius: var(--tru-radius-xl);
+  padding: 8px;
+  border: 1px solid var(--tru-hairline);
+}
+
+.tru-card {
+  background-color: var(--tru-surface-card);
+  color: var(--tru-on-surface);
+  border-radius: var(--tru-radius-lg);
+  border: 1px solid var(--tru-hairline);
+  padding: 20px;
+  transition: transform 240ms var(--tru-ease), border-color 160ms var(--tru-ease), box-shadow 240ms var(--tru-ease);
+}
+
+@media (min-width: 768px) {
+  .tru-card {
+    padding: 24px;
+  }
+}
+
+/* Micro-Interaction 2: Card Hover Lift */
+.tru-card--interactive:hover {
+  transform: translateY(-2px);
+  border-color: var(--tru-hairline-strong);
+  box-shadow: 0 14px 32px -16px var(--tru-shadow);
+}
+
+.tru-card--featured {
+  background: linear-gradient(165deg, var(--tru-sky-top) 0%, var(--tru-sky) 65%, var(--tru-sky-low) 100%);
+  color: var(--tru-on-sky);
+  border: none;
+}
+
+/* Micro-Interaction 1: Primary Button + Scale-95 + Glow */
+.tru-btn-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 44px;
+  padding: 0 20px;
+  border-radius: var(--tru-radius-pill);
+  background-color: var(--tru-primary);
+  color: var(--tru-on-primary);
+  font-weight: 500;
+  font-size: 15px;
+  border: none;
+  cursor: pointer;
+  box-shadow: 0 10px 20px -6px var(--tru-glow);
+  transition: background-color 160ms var(--tru-ease), transform 140ms var(--tru-ease), box-shadow 160ms var(--tru-ease);
+}
+
+.tru-btn-primary:hover:not(:disabled) {
+  background-color: var(--tru-primary-hover);
+  box-shadow: 0 14px 26px -6px var(--tru-glow);
+}
+
+.tru-btn-primary:active:not(:disabled) {
+  background-color: var(--tru-primary-pressed);
+  transform: scale(0.95);
+}
+
+.tru-btn-primary:disabled {
+  background-color: var(--tru-surface-tray);
+  color: var(--tru-on-surface-variant);
+  box-shadow: none;
+  cursor: not-allowed;
+}
+
+.tru-btn-secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 18px;
+  border-radius: var(--tru-radius-pill);
+  background-color: var(--tru-surface-card);
+  color: var(--tru-on-surface);
+  font-weight: 500;
+  font-size: 14px;
+  border: 1px solid var(--tru-hairline-strong);
+  cursor: pointer;
+  transition: background-color 160ms var(--tru-ease), transform 140ms var(--tru-ease);
+}
+
+.tru-btn-secondary:hover:not(:disabled) {
+  background-color: var(--tru-surface-tray);
+}
+
+.tru-btn-secondary:active:not(:disabled) {
+  transform: scale(0.95);
+}
+
+/* Form Field */
+.tru-field {
+  width: 100%;
+  min-height: 46px;
+  padding: 10px 14px;
+  border-radius: var(--tru-radius-md);
+  border: 1px solid var(--tru-outline);
+  background-color: var(--tru-surface-card);
+  color: var(--tru-on-surface);
+  font-family: var(--tru-font-body);
+  font-size: 16px;
+  transition: border-color 160ms var(--tru-ease), box-shadow 160ms var(--tru-ease);
+}
+
+.tru-field:hover {
+  border-color: var(--tru-on-surface);
+}
+
+.tru-field:focus {
+  outline: none;
+  border-color: var(--tru-primary);
+  box-shadow: 0 0 0 3px var(--tru-tint);
+}
+
+/* Status Chips */
+.tru-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 26px;
+  padding: 0 10px;
+  border-radius: var(--tru-radius-pill);
+  font-size: 12px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.tru-chip--success {
+  background-color: var(--tru-success-container);
+  color: var(--tru-success);
+}
+
+.tru-chip--warning {
+  background-color: var(--tru-warning-container);
+  color: var(--tru-warning);
+}
+
+.tru-chip--error {
+  background-color: var(--tru-error-container);
+  color: var(--tru-error);
+}
+
+.tru-chip--info {
+  background-color: var(--tru-tint);
+  color: var(--tru-primary);
+}
+
+.tru-chip--neutral {
+  background-color: var(--tru-surface-tray);
+  color: var(--tru-on-surface-variant);
+}
+
+/* Micro-Interaction 3: Skeleton Shimmer */
+.tru-skeleton {
+  background: linear-gradient(90deg, #EEF2F8 25%, #E2E8F0 50%, #EEF2F8 75%);
+  background-size: 200% 100%;
+  animation: tru_shimmer 1.4s infinite linear;
+  border-radius: var(--tru-radius-sm);
+}
+
+@keyframes tru_shimmer {
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
+}
+
+.tru-clip {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+/* /#T:C02 */
+
+  </style>
+</head>
+<body class="tru-body">
+  <a href="#tru-main-content" class="tru-skip-link">Lewati ke Konten Utama</a>
+  <div id="root"></div>
+  <script>
+/* #T:J01 */
+'use strict';
+
+const TRU_APP_NAME = 'Tru Urunan';
+const TRU_APP_SLUG = 'tru-urunan';
+const TRU_APP_VERSION = '1.0.0';
+const TRU_DEVELOPER = 'Tru Dev';
+const TRU_ORG_NAME = 'Tru Creative ID';
+const TRU_DEV_URL = 'https://pointru.com';
+
+const TRU_LS_API_URL = 'tru_urunan_api_url';
+const TRU_LS_API_TOKEN = 'tru_urunan_api_token';
+const TRU_LS_CONFIG = 'tru_urunan_event_config';
+
+/**
+ * Konfigurasi bawaan hasil musyawarah Ponpes Raudhatut Thalibin
+ * @type {Object}
+ */
+const TRU_DEFAULT_EVENT_CONFIG = {
+  institutionName: 'Ponpes رَوْضَةُالْطَّالِبِيْنْ (Raudhatut Thalibin)',
+  eventTitle: "Peringatan Isra Mi'raj Nabi Muhammad SAW (10 Rajab 1448 H)",
+  eventDate: '2026-12-19',
+  eventTime: "Ba'da Ashar",
+  donorDeadline: '2026-12-12',
+  totalSantriTarget: 56,
+  targetPerSuhun: 100000,
+  targetPipitiPerSuhun: 10,
+  collectors: [
+    'Langsung ke Bendahara',
+    'Titip via Guru Ngaos Barudak'
+  ],
+  papadonNote: 'Papadon Guru Ngaos (Jang Yayan): Udunan teu kenging maksakeun / ngabeuratkeun (sakadugana).'
+};
+
+const TRU_KAS_CATEGORIES = [
+  'Kadeudeuh Kiyai',
+  'Kadeudeuh Qori',
+  'Hadrohan & Kesenian Santri',
+  'Konsumsi & Jamuan Tamu',
+  'Sound System, Tenda & Dekorasi',
+  'Cetak Banner & Perlengkapan',
+  'Lain-lain'
+];
+
+const TRU_DONATUR_PURPOSES = [
+  'Kadeudeuh Kiyai',
+  'Kadeudeuh Qori',
+  'Dana Tambahan Hadrohan',
+  'Umum / Bebas Panitia'
+];
+
+/**
+ * Menghasilkan UUID v4 / Idempotency Key unik ber-prefix tru_
+ * @returns {string}
+ */
+function tru_uuid() {
+  if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
+    return 'tru_' + crypto.randomUUID();
+  }
+  return 'tru_' + Date.now().toString(36) + '_' + Math.random().toString(36).substring(2, 11);
+}
+
+/**
+ * Validasi URL Google Apps Script Web App (/exec)
+ * @param {string} url
+ * @returns {boolean}
+ */
+function tru_is_valid_script_url(url) {
+  if (!url || typeof url !== 'string') return false;
+  try {
+    const clean = url.trim().replace(/\/+$/, '');
+    const parsed = new URL(clean);
+    return (
+      parsed.protocol === 'https:' &&
+      parsed.hostname === 'script.google.com' &&
+      parsed.pathname.startsWith('/macros/s/') &&
+      parsed.pathname.endsWith('/exec')
+    );
+  } catch (e) {
+    return false;
+  }
+}
+
+/**
+ * Mengambil URL endpoint aktif dari localStorage
+ * @returns {string}
+ */
+function tru_get_api_url() {
+  const saved = localStorage.getItem(TRU_LS_API_URL) || '';
+  return tru_is_valid_script_url(saved) ? saved.trim() : '';
+}
+
+/**
+ * Mengambil token otorisasi dari localStorage
+ * @returns {string}
+ */
+function tru_get_api_token() {
+  return (localStorage.getItem(TRU_LS_API_TOKEN) || '').trim();
+}
+
+/**
+ * Format angka ke mata uang Rupiah Indonesia
+ * @param {number|string} amount
+ * @returns {string}
+ */
+function tru_format_idr(amount) {
+  const num = Number(amount) || 0;
+  return new Intl.NumberFormat('id-ID', {
+    style: 'currency',
+    currency: 'IDR',
+    minimumFractionDigits: 0,
+    maximumFractionDigits: 0
+  }).format(num);
+}
+
+/**
+ * Parsing string angka berformat ke integer bersih
+ * @param {string|number} raw
+ * @returns {number}
+ */
+function tru_parse_number(raw) {
+  return parseInt(String(raw || '0').replace(/[^0-9]/g, ''), 10) || 0;
+}
+
+/**
+ * Format tanggal lokal Indonesia (contoh: 19 Des 2026)
+ * @param {string} dateStr
+ * @returns {string}
+ */
+function tru_format_date(dateStr) {
+  if (!dateStr) return '-';
+  try {
+    const d = new Date(dateStr);
+    if (isNaN(d.getTime())) return String(dateStr);
+    return d.toLocaleDateString('id-ID', {
+      day: 'numeric',
+      month: 'short',
+      year: 'numeric'
+    });
+  } catch (e) {
+    return String(dateStr);
+  }
+}
+
+/**
+ * Menghitung status pembayaran suhun sesuai aturan musyawarah & papadon
+ * @param {Object} suhun
+ * @param {number} targetPerSuhun
+ * @returns {{ code: string, label: string, tone: string, sisa: number, lebih: number }}
+ */
+function tru_compute_suhun_status(suhun, targetPerSuhun) {
+  const target = Number(targetPerSuhun) || TRU_DEFAULT_EVENT_CONFIG.targetPerSuhun;
+  const dibayar = Number(suhun.nominal_dibayar) || 0;
+  const isKeringanan = Boolean(suhun.is_keringanan);
+
+  if (dibayar > target) {
+    return {
+      code: 'lunas_lebih',
+      label: 'Lunas + Lebih',
+      tone: 'info',
+      sisa: 0,
+      lebih: dibayar - target
+    };
+  }
+  if (dibayar === target) {
+    return {
+      code: 'lunas',
+      label: 'Lunas',
+      tone: 'success',
+      sisa: 0,
+      lebih: 0
+    };
+  }
+  if (isKeringanan) {
+    return {
+      code: 'keringanan',
+      label: 'Keringanan / Sakadugana',
+      tone: 'info',
+      sisa: 0,
+      lebih: 0
+    };
+  }
+  if (dibayar > 0) {
+    return {
+      code: 'cicil',
+      label: 'Cicil / Sebagian',
+      tone: 'warning',
+      sisa: Math.max(0, target - dibayar),
+      lebih: 0
+    };
+  }
+  return {
+    code: 'belum',
+    label: 'Belum Setor',
+    tone: 'error',
+    sisa: target,
+    lebih: 0
+  };
+}
+
+/**
+ * Sanitasi teks masukan sederhana anti-XSS
+ * @param {string} str
+ * @returns {string}
+ */
+function tru_sanitize_text(str) {
+  return String(str || '').replace(/[<>]/g, '').trim();
+}
+
+/**
+ * Pengirim HTTP POST JSON ke Google Apps Script Proxy
+ * @param {string} url
+ * @param {Object} payload
+ * @returns {Promise<Object>}
+ */
+async function tru_api_post(url, payload) {
+  if (!tru_is_valid_script_url(url)) {
+    throw new Error('URL Google Apps Script belum valid.');
+  }
+  const token = tru_get_api_token();
+  const bodyPayload = Object.assign({}, payload, {
+    token: token,
+    app_version: TRU_APP_VERSION
+  });
+
+  const response = await fetch(url, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'text/plain;charset=utf-8'
+    },
+    body: JSON.stringify(bodyPayload)
+  });
+
+  if (!response.ok) {
+    throw new Error('HTTP Error: ' + response.status);
+  }
+  return await response.json();
+}
+
+/* #T:J17 */
+/**
+ * Opsional: Tempelkan URL Web App (/exec) di sini jika ingin link ?laporan=wali
+ * tetap berfungsi tanpa perlu parameter ?api=... di URL
+ */
+const TRU_PUBLIC_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzy5ottugW-9iu4-ai61iAXaBrG5Ba_fDJGdi16nIM6XBhRGM8uzNb8V-7eRtirYX5a/exec';
+
+/**
+ * Mengambil URL API publik dari query string (?api=...), localStorage, atau konstanta
+ * @returns {string}
+ */
+function tru_get_public_api_url() {
+  try {
+    const params = new URLSearchParams(window.location.search);
+    const fromQuery = params.get('api') || '';
+    if (tru_is_valid_script_url(fromQuery)) {
+      return fromQuery.trim();
+    }
+  } catch (e) {}
+
+  const fromStorage = tru_get_api_url();
+  if (fromStorage) return fromStorage;
+
+  return tru_is_valid_script_url(TRU_PUBLIC_SCRIPT_URL) ? TRU_PUBLIC_SCRIPT_URL.trim() : '';
+}
+
+/**
+ * Mengecek apakah URL saat ini sedang membuka mode Laporan Wali Santri
+ * @returns {boolean}
+ */
+function tru_is_wali_report_route() {
+  try {
+    const params = new URLSearchParams(window.location.search);
+    if (params.get('laporan') === 'wali') return true;
+    const hash = String(window.location.hash || '').toLowerCase();
+    if (hash.includes('/laporan-wali') || hash === '#laporan-wali') return true;
+  } catch (e) {}
+  return false;
+}
+
+/**
+ * Menghasilkan URL siap bagikan ke WhatsApp Wali Santri (tanpa token rahasia)
+ * @returns {string}
+ */
+function tru_build_wali_share_url() {
+  const baseUrl = window.location.origin + window.location.pathname;
+  const shareUrl = new URL(baseUrl);
+  shareUrl.searchParams.set('laporan', 'wali');
+
+  const activeApi = tru_get_public_api_url();
+  if (activeApi && !tru_is_valid_script_url(TRU_PUBLIC_SCRIPT_URL)) {
+    shareUrl.searchParams.set('api', activeApi);
+  }
+  return shareUrl.toString();
+}
+/* /#T:J17 */
+/* /#T:J01 */
+
+
+/* #T:J02 */
+'use strict';
+
+const TRU_DB_NAME = 'tru_urunan_db';
+const TRU_DB_VERSION = 1;
+
+let tru_db_conn = null;
+
+/**
+ * Membuka atau menginisialisasi IndexedDB tru_urunan_db
+ * @returns {Promise<IDBDatabase|null>}
+ */
+function tru_db_open() {
+  if (tru_db_conn) return Promise.resolve(tru_db_conn);
+
+  return new Promise((resolve) => {
+    if (typeof window === 'undefined' || !window.indexedDB) {
+      resolve(null);
+      return;
+    }
+
+    const request = window.indexedDB.open(TRU_DB_NAME, TRU_DB_VERSION);
+
+    request.onupgradeneeded = (event) => {
+      const db = event.target.result;
+
+      if (!db.objectStoreNames.contains('tru_suhun')) {
+        const suhunStore = db.createObjectStore('tru_suhun', { keyPath: 'id' });
+        suhunStore.createIndex('sync_status', 'sync_status', { unique: false });
+        suhunStore.createIndex('updated_at', 'updated_at', { unique: false });
+      }
+
+      if (!db.objectStoreNames.contains('tru_donatur')) {
+        const donaturStore = db.createObjectStore('tru_donatur', { keyPath: 'id' });
+        donaturStore.createIndex('peruntukan', 'peruntukan', { unique: false });
+      }
+
+      if (!db.objectStoreNames.contains('tru_kas')) {
+        const kasStore = db.createObjectStore('tru_kas', { keyPath: 'id' });
+        kasStore.createIndex('jenis', 'jenis', { unique: false });
+        kasStore.createIndex('tanggal', 'tanggal', { unique: false });
+      }
+
+      if (!db.objectStoreNames.contains('tru_outbox')) {
+        const outboxStore = db.createObjectStore('tru_outbox', { keyPath: 'id' });
+        outboxStore.createIndex('sync_status', 'sync_status', { unique: false });
+        outboxStore.createIndex('created_at', 'created_at', { unique: false });
+      }
+
+      if (!db.objectStoreNames.contains('tru_meta')) {
+        db.createObjectStore('tru_meta', { keyPath: 'key' });
+      }
+    };
+
+    request.onsuccess = (event) => {
+      tru_db_conn = event.target.result;
+      resolve(tru_db_conn);
+    };
+
+    request.onerror = () => {
+      resolve(null);
+    };
+  });
+}
+
+/**
+ * Menyimpan atau memperbarui satu item di objectStore (< 5ms)
+ * @param {string} storeName
+ * @param {Object} record
+ * @returns {Promise<boolean>}
+ */
+async function tru_db_put(storeName, record) {
+  const db = await tru_db_open();
+  if (!db) return false;
+
+  return new Promise((resolve) => {
+    try {
+      const tx = db.transaction(storeName, 'readwrite');
+      const store = tx.objectStore(storeName);
+      store.put(structuredClone(record));
+      tx.oncomplete = () => resolve(true);
+      tx.onerror = () => resolve(false);
+    } catch (e) {
+      resolve(false);
+    }
+  });
+}
+
+/**
+ * Mengambil satu item berdasarkan key
+ * @param {string} storeName
+ * @param {string} key
+ * @returns {Promise<Object|null>}
+ */
+async function tru_db_get(storeName, key) {
+  const db = await tru_db_open();
+  if (!db) return null;
+
+  return new Promise((resolve) => {
+    try {
+      const tx = db.transaction(storeName, 'readonly');
+      const store = tx.objectStore(storeName);
+      const req = store.get(key);
+      req.onsuccess = () => resolve(req.result || null);
+      req.onerror = () => resolve(null);
+    } catch (e) {
+      resolve(null);
+    }
+  });
+}
+
+/**
+ * Mengambil seluruh baris dalam objectStore
+ * @param {string} storeName
+ * @returns {Promise<Array<Object>>}
+ */
+async function tru_db_get_all(storeName) {
+  const db = await tru_db_open();
+  if (!db) return [];
+
+  return new Promise((resolve) => {
+    try {
+      const tx = db.transaction(storeName, 'readonly');
+      const store = tx.objectStore(storeName);
+      const req = store.getAll();
+      req.onsuccess = () => resolve(req.result || []);
+      req.onerror = () => resolve([]);
+    } catch (e) {
+      resolve([]);
+    }
+  });
+}
+
+/**
+ * Menghapus satu item dari objectStore
+ * @param {string} storeName
+ * @param {string} key
+ * @returns {Promise<boolean>}
+ */
+async function tru_db_delete(storeName, key) {
+  const db = await tru_db_open();
+  if (!db) return false;
+
+  return new Promise((resolve) => {
+    try {
+      const tx = db.transaction(storeName, 'readwrite');
+      const store = tx.objectStore(storeName);
+      store.delete(key);
+      tx.oncomplete = () => resolve(true);
+      tx.onerror = () => resolve(false);
+    } catch (e) {
+      resolve(false);
+    }
+  });
+}
+
+/**
+ * Mengganti seluruh isi objectStore dengan data snapshot dari server
+ * @param {string} storeName
+ * @param {Array<Object>} items
+ * @returns {Promise<boolean>}
+ */
+async function tru_db_replace_all(storeName, items) {
+  const db = await tru_db_open();
+  if (!db || !Array.isArray(items)) return false;
+
+  return new Promise((resolve) => {
+    try {
+      const tx = db.transaction(storeName, 'readwrite');
+      const store = tx.objectStore(storeName);
+      store.clear();
+      items.forEach((item) => {
+        if (item && item.id) {
+          store.put(structuredClone(item));
+        }
+      });
+      tx.oncomplete = () => resolve(true);
+      tx.onerror = () => resolve(false);
+    } catch (e) {
+      resolve(false);
+    }
+  });
+}
+
+/**
+ * Ekspor seluruh snapshot database lokal ke JSON untuk cadangan darurat
+ * @returns {Promise<Object>}
+ */
+async function tru_db_export_snapshot() {
+  const [suhun, donatur, kas, outbox] = await Promise.all([
+    tru_db_get_all('tru_suhun'),
+    tru_db_get_all('tru_donatur'),
+    tru_db_get_all('tru_kas'),
+    tru_db_get_all('tru_outbox')
+  ]);
+
+  return {
+    app: TRU_APP_NAME,
+    version: TRU_APP_VERSION,
+    exported_at: new Date().toISOString(),
+    data: {
+      suhun,
+      donatur,
+      kas,
+      pending_outbox: outbox.length
+    }
+  };
+}
+/* /#T:J02 */
+
+
+/* #T:J03 */
+'use strict';
+
+let tru_sync_busy = false;
+const tru_sync_observers = new Set();
+
+/**
+ * Mengecek status koneksi browser
+ * @returns {boolean}
+ */
+function tru_is_online() {
+  return typeof navigator !== 'undefined' && typeof navigator.onLine === 'boolean'
+    ? navigator.onLine
+    : true;
+}
+
+/**
+ * Mendaftarkan listener perubahan status sinkronisasi (offline | syncing | synced | error)
+ * @param {Function} callback
+ * @returns {Function}
+ */
+function tru_on_sync_status(callback) {
+  if (typeof callback !== 'function') return () => {};
+  tru_sync_observers.add(callback);
+  return () => tru_sync_observers.delete(callback);
+}
+
+/**
+ * Mengirim notifikasi status sinkronisasi ke komponen UI
+ * @param {string} state
+ * @param {Object} detail
+ */
+function tru_emit_sync_state(state, detail = {}) {
+  tru_sync_observers.forEach((cb) => {
+    try {
+      cb(state, detail);
+    } catch (e) {}
+  });
+}
+
+if (typeof window !== 'undefined') {
+  window.addEventListener('online', () => {
+    tru_emit_sync_state('online');
+    tru_flush_outbox();
+  });
+
+  window.addEventListener('offline', () => {
+    tru_emit_sync_state('offline');
+  });
+}
+
+/**
+ * Mendaftarkan mutasi data ke antrean Outbox tanpa menahan UI (Non-Blocking)
+ * @param {string} entity ('suhun' | 'donatur' | 'kas' | 'config')
+ * @param {string} operation ('upsert' | 'delete')
+ * @param {Object} payload
+ * @returns {Promise<Object>}
+ */
+async function tru_enqueue_outbox(entity, operation, payload) {
+  const idempotencyKey = payload && payload.id ? String(payload.id) : tru_uuid();
+  const queueId = `${entity}:${operation}:${idempotencyKey}`;
+
+  const outboxRecord = {
+    id: queueId,
+    idempotency_key: idempotencyKey,
+    entity: entity,
+    operation: operation,
+    payload: structuredClone(payload),
+    sync_status: 'pending',
+    attempts: 0,
+    created_at: new Date().toISOString()
+  };
+
+  await tru_db_put('tru_outbox', outboxRecord);
+
+  if (tru_is_online()) {
+    // Eksekusi asinkron latar belakang tanpa await agar UI langsung bebas
+    setTimeout(() => {
+      tru_flush_outbox();
+    }, 30);
+  } else {
+    tru_emit_sync_state('offline', { queued: queueId });
+  }
+
+  return outboxRecord;
+}
+
+/**
+ * Menghitung jumlah antrean yang belum terkirim ke Google Sheets
+ * @returns {Promise<number>}
+ */
+async function tru_get_pending_count() {
+  const all = await tru_db_get_all('tru_outbox');
+  return all.filter((item) => item.sync_status === 'pending').length;
+}
+
+/**
+ * Menguras seluruh antrean Outbox ke Google Sheets secara berurutan (FIFO)
+ * @returns {Promise<{ synced: number, failed: number }>}
+ */
+async function tru_flush_outbox() {
+  if (tru_sync_busy) return { synced: 0, failed: 0 };
+  if (!tru_is_online()) {
+    tru_emit_sync_state('offline');
+    return { synced: 0, failed: 0 };
+  }
+
+  const apiUrl = tru_get_api_url();
+  if (!apiUrl) return { synced: 0, failed: 0 };
+
+  tru_sync_busy = true;
+  let syncedCount = 0;
+  let failedCount = 0;
+
+  try {
+    const allItems = await tru_db_get_all('tru_outbox');
+    const pendingItems = allItems
+      .filter((item) => item.sync_status === 'pending')
+      .sort((a, b) => a.created_at.localeCompare(b.created_at));
+
+    if (pendingItems.length === 0) {
+      tru_emit_sync_state('synced', { pending: 0 });
+      return { synced: 0, failed: 0 };
+    }
+
+    tru_emit_sync_state('syncing', { pending: pendingItems.length });
+
+    for (const item of pendingItems) {
+      try {
+        const res = await tru_api_post(apiUrl, {
+          action: 'syncMutation',
+          idempotency_key: item.idempotency_key,
+          entity: item.entity,
+          operation: item.operation,
+          record: item.payload
+        });
+
+        if (res && res.status === 'success') {
+          await tru_db_delete('tru_outbox', item.id);
+
+          // Tandai record lokal sebagai 'synced' jika operasi upsert
+          if (item.operation === 'upsert' && item.payload && item.payload.id) {
+            const storeMap = {
+              suhun: 'tru_suhun',
+              donatur: 'tru_donatur',
+              kas: 'tru_kas'
+            };
+            const targetStore = storeMap[item.entity];
+            if (targetStore) {
+              const localRec = await tru_db_get(targetStore, item.payload.id);
+              if (localRec) {
+                localRec.sync_status = 'synced';
+                await tru_db_put(targetStore, localRec);
+              }
+            }
+          }
+          syncedCount++;
+        } else {
+          item.attempts = (item.attempts || 0) + 1;
+          item.last_error = (res && res.message) || 'Respon server tidak valid';
+          await tru_db_put('tru_outbox', item);
+          failedCount++;
+        }
+      } catch (err) {
+        item.attempts = (item.attempts || 0) + 1;
+        item.last_error = err.message || 'Gagal terhubung ke server';
+        await tru_db_put('tru_outbox', item);
+        failedCount++;
+        break;
+      }
+    }
+  } finally {
+    tru_sync_busy = false;
+    const remaining = await tru_get_pending_count();
+    tru_emit_sync_state(remaining === 0 ? 'synced' : 'error', { pending: remaining });
+  }
+
+  return { synced: syncedCount, failed: failedCount };
+}
+/* /#T:J03 */
+
+
+/* #T:J04 */
+'use strict';
+
+const TRU_LS_BACKUP_FREQ = 'tru_urunan_backup_freq';
+const TRU_LS_LAST_BACKUP = 'tru_urunan_last_backup';
+
+const TRU_BACKUP_INTERVALS_MS = {
+  daily: 24 * 60 * 60 * 1000,
+  weekly: 7 * 24 * 60 * 60 * 1000,
+  monthly: 30 * 24 * 60 * 60 * 1000
+};
+
+/**
+ * Mengambil frekuensi backup terpilih ('daily' | 'weekly' | 'monthly')
+ * @returns {string}
+ */
+function tru_get_backup_frequency() {
+  const saved = localStorage.getItem(TRU_LS_BACKUP_FREQ);
+  return TRU_BACKUP_INTERVALS_MS[saved] ? saved : 'daily';
+}
+
+/**
+ * Menyimpan frekuensi backup terjadwal
+ * @param {string} freq
+ */
+function tru_set_backup_frequency(freq) {
+  if (TRU_BACKUP_INTERVALS_MS[freq]) {
+    localStorage.setItem(TRU_LS_BACKUP_FREQ, freq);
+  }
+}
+
+/**
+ * Mengambil timestamp ISO backup terakhir
+ * @returns {string|null}
+ */
+function tru_get_last_backup() {
+  return localStorage.getItem(TRU_LS_LAST_BACKUP) || null;
+}
+
+/**
+ * Mengecek apakah jadwal backup berkala sudah jatuh tempo
+ * @returns {boolean}
+ */
+function tru_is_backup_due() {
+  const lastIso = tru_get_last_backup();
+  if (!lastIso) return true;
+  const lastMs = new Date(lastIso).getTime();
+  if (isNaN(lastMs)) return true;
+
+  const freq = tru_get_backup_frequency();
+  const intervalMs = TRU_BACKUP_INTERVALS_MS[freq] || TRU_BACKUP_INTERVALS_MS.daily;
+  return Date.now() - lastMs >= intervalMs;
+}
+
+/**
+ * Menjalankan backup snapshot penuh lokal ke Google Sheets & menarik sinkronisasi terbaru
+ * @param {boolean} createArchiveSheet
+ * @returns {Promise<Object>}
+ */
+async function tru_run_backup_now(createArchiveSheet = true) {
+  const apiUrl = tru_get_api_url();
+  if (!apiUrl) {
+    throw new Error('URL Google Apps Script belum diatur di menu Pengaturan.');
+  }
+  if (!tru_is_online()) {
+    throw new Error('Perangkat sedang offline. Backup membutuhkan koneksi internet.');
+  }
+
+  // 1. Kuras antrean lokal terlebih dahulu agar server mendapat data terbaru
+  await tru_flush_outbox();
+
+  // 2. Ambil snapshot lokal saat ini
+  const snapshot = await tru_db_export_snapshot();
+
+  // 3. Kirim perintah snapshot backup & tarik data terbaru dari server
+  const res = await tru_api_post(apiUrl, {
+    action: 'fullBackupAndPull',
+    create_archive: createArchiveSheet,
+    snapshot: snapshot.data
+  });
+
+  if (!res || res.status !== 'success') {
+    throw new Error((res && res.message) || 'Backup ke Google Sheets gagal.');
+  }
+
+  // 4. Perbarui cache lokal jika server mengembalikan data gabungan terbaru
+  if (res.data) {
+    if (Array.isArray(res.data.suhun)) await tru_db_replace_all('tru_suhun', res.data.suhun);
+    if (Array.isArray(res.data.donatur)) await tru_db_replace_all('tru_donatur', res.data.donatur);
+    if (Array.isArray(res.data.kas)) await tru_db_replace_all('tru_kas', res.data.kas);
+  }
+
+  const nowIso = new Date().toISOString();
+  localStorage.setItem(TRU_LS_LAST_BACKUP, nowIso);
+  return { success: true, timestamp: nowIso, serverData: res.data || null };
+}
+
+/**
+ * Pemeriksaan otomatis saat aplikasi dibuka
+ */
+async function tru_check_scheduled_backup() {
+  if (tru_is_online() && tru_get_api_url() && tru_is_backup_due()) {
+    try {
+      await tru_run_backup_now(true);
+    } catch (e) {
+      // Gagal latar belakang tidak boleh mengganggu UI
+    }
+  }
+}
+/* /#T:J04 */
+
+
+/* #T:J16 */
+'use strict';
+
+/**
+ * Escaping karakter khusus XML agar file Excel (.xls) tidak korup
+ * @param {string|number} val
+ * @returns {string}
+ */
+function tru_escape_xml(val) {
+  return String(val === null || val === undefined ? '' : val)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&apos;');
+}
+
+/**
+ * Menyusun baris ledger gabungan (Urunan Suhun + Donatur + Buku Kas)
+ * dengan kolom baku: Nomor, Tanggal, Keterangan, Pemasukan, Pengeluaran, Saldo
+ * @param {Array<Object>} suhunList
+ * @param {Array<Object>} donaturList
+ * @param {Array<Object>} kasList
+ * @returns {{ rows: Array<Object>, totalMasuk: number, totalKeluar: number, saldoAkhir: number }}
+ */
+function tru_build_ledger_rows(suhunList, donaturList, kasList) {
+  const rawEntries = [];
+
+  // 1. Pemasukan dari Urunan Wali Santri (hanya yang nominal > 0)
+  (suhunList || []).forEach((s) => {
+    const nom = Number(s.nominal_dibayar) || 0;
+    if (nom > 0) {
+      const santriInfo = s.daftar_santri ? ` (${s.daftar_santri})` : '';
+      const viaInfo = s.perantara_setor ? ` - ${s.perantara_setor}` : '';
+      rawEntries.push({
+        tanggal: s.tanggal_setor || '',
+        keterangan: `Urunan Suhun: ${s.nama_wali}${santriInfo}${viaInfo}`,
+        pemasukan: nom,
+        pengeluaran: 0
+      });
+    }
+  });
+
+  // 2. Pemasukan dari Donatur Sukarela
+  (donaturList || []).forEach((d) => {
+    const nom = Number(d.nominal) || 0;
+    if (nom > 0) {
+      const pos = d.peruntukan ? ` [${d.peruntukan}]` : '';
+      rawEntries.push({
+        tanggal: d.tanggal || '',
+        keterangan: `Donatur: ${d.nama_donatur}${pos}`,
+        pemasukan: nom,
+        pengeluaran: 0
+      });
+    }
+  });
+
+  // 3. Mutasi Buku Kas Panitia (Pemasukan Lain & Pengeluaran)
+  (kasList || []).forEach((k) => {
+    const nom = Number(k.nominal) || 0;
+    if (nom > 0) {
+      const isMasuk = k.jenis === 'Pemasukan';
+      const kat = k.kategori ? `[${k.kategori}] ` : '';
+      const pj = k.penanggung_jawab ? ` (PJ: ${k.penanggung_jawab})` : '';
+      rawEntries.push({
+        tanggal: k.tanggal || '',
+        keterangan: `${kat}${k.uraian || ''}${pj}`,
+        pemasukan: isMasuk ? nom : 0,
+        pengeluaran: isMasuk ? 0 : nom
+      });
+    }
+  });
+
+  // Urutkan kronologis dari tanggal terlama ke terbaru
+  rawEntries.sort((a, b) => String(a.tanggal).localeCompare(String(b.tanggal)));
+
+  let runningSaldo = 0;
+  let totalMasuk = 0;
+  let totalKeluar = 0;
+
+  const rows = rawEntries.map((item, idx) => {
+    runningSaldo += item.pemasukan - item.pengeluaran;
+    totalMasuk += item.pemasukan;
+    totalKeluar += item.pengeluaran;
+
+    return {
+      nomor: idx + 1,
+      tanggal: item.tanggal ? tru_format_date(item.tanggal) : '-',
+      keterangan: item.keterangan,
+      pemasukan: item.pemasukan,
+      pengeluaran: item.pengeluaran,
+      saldo: runningSaldo
+    };
+  });
+
+  return {
+    rows,
+    totalMasuk,
+    totalKeluar,
+    saldoAkhir: runningSaldo
+  };
+}
+
+/**
+ * Mengunduh Laporan Keuangan dalam format Excel (.xls SpreadsheetML) rapi
+ * Kolom: Nomor | Tanggal | Keterangan | Pemasukan | Pengeluaran | Saldo
+ * @param {{ suhunList: Array, donaturList: Array, kasList: Array, eventConfig: Object }} params
+ */
+function tru_download_ledger_excel({ suhunList, donaturList, kasList, eventConfig }) {
+  const { rows, totalMasuk, totalKeluar, saldoAkhir } = tru_build_ledger_rows(
+    suhunList,
+    donaturList,
+    kasList
+  );
+
+  const titleText = `LAPORAN KEUANGAN - ${(eventConfig && eventConfig.eventTitle) || 'ACARA RAJABAN'}`;
+  const subText = `${(eventConfig && eventConfig.institutionName) || 'Ponpes Raudhatut Thalibin'} | Dicetak: ${tru_format_date(new Date().toISOString())}`;
+
+  const dataRowsXml = rows
+    .map(
+      (r) => `
+    <Row ss:Height="22">
+      <Cell ss:StyleID="sCenter"><Data ss:Type="Number">${r.nomor}</Data></Cell>
+      <Cell ss:StyleID="sCenter"><Data ss:Type="String">${tru_escape_xml(r.tanggal)}</Data></Cell>
+      <Cell ss:StyleID="sLeft"><Data ss:Type="String">${tru_escape_xml(r.keterangan)}</Data></Cell>
+      <Cell ss:StyleID="sCurrency"><Data ss:Type="Number">${r.pemasukan}</Data></Cell>
+      <Cell ss:StyleID="sCurrency"><Data ss:Type="Number">${r.pengeluaran}</Data></Cell>
+      <Cell ss:StyleID="sCurrencyBold"><Data ss:Type="Number">${r.saldo}</Data></Cell>
+    </Row>`
+    )
+    .join('');
+
+  const xmlDoc = `<?xml version="1.0" encoding="UTF-8"?>
+<?mso-application progid="Excel.Sheet"?>
+<Workbook xmlns="urn:schemas-microsoft-com:office:spreadsheet"
+ xmlns:o="urn:schemas-microsoft-com:office:office"
+ xmlns:x="urn:schemas-microsoft-com:office:excel"
+ xmlns:ss="urn:schemas-microsoft-com:office:spreadsheet">
+ <Styles>
+  <Style ss:ID="Default" ss:Name="Normal">
+   <Alignment ss:Vertical="Center"/>
+   <Font ss:FontName="Calibri" ss:Size="11" ss:Color="#1E293B"/>
+  </Style>
+  <Style ss:ID="sTitle">
+   <Font ss:FontName="Calibri" ss:Size="13" ss:Bold="1" ss:Color="#1257E3"/>
+  </Style>
+  <Style ss:ID="sSub">
+   <Font ss:FontName="Calibri" ss:Size="10" ss:Italic="1" ss:Color="#5A6475"/>
+  </Style>
+  <Style ss:ID="sHeader">
+   <Alignment ss:Horizontal="Center" ss:Vertical="Center" ss:WrapText="1"/>
+   <Borders>
+    <Border ss:Position="Bottom" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#CBD5E1"/>
+    <Border ss:Position="Left" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#CBD5E1"/>
+    <Border ss:Position="Right" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#CBD5E1"/>
+    <Border ss:Position="Top" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#CBD5E1"/>
+   </Borders>
+   <Font ss:FontName="Calibri" ss:Size="11" ss:Bold="1" ss:Color="#FFFFFF"/>
+   <Interior ss:Color="#1257E3" ss:Pattern="Solid"/>
+  </Style>
+  <Style ss:ID="sCenter">
+   <Alignment ss:Horizontal="Center" ss:Vertical="Center"/>
+   <Borders>
+    <Border ss:Position="Bottom" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#E2E8F0"/>
+    <Border ss:Position="Left" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#E2E8F0"/>
+    <Border ss:Position="Right" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#E2E8F0"/>
+    <Border ss:Position="Top" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#E2E8F0"/>
+   </Borders>
+  </Style>
+  <Style ss:ID="sLeft">
+   <Alignment ss:Horizontal="Left" ss:Vertical="Center" ss:WrapText="1"/>
+   <Borders>
+    <Border ss:Position="Bottom" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#E2E8F0"/>
+    <Border ss:Position="Left" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#E2E8F0"/>
+    <Border ss:Position="Right" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#E2E8F0"/>
+    <Border ss:Position="Top" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#E2E8F0"/>
+   </Borders>
+  </Style>
+  <Style ss:ID="sCurrency">
+   <Alignment ss:Horizontal="Right" ss:Vertical="Center"/>
+   <Borders>
+    <Border ss:Position="Bottom" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#E2E8F0"/>
+    <Border ss:Position="Left" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#E2E8F0"/>
+    <Border ss:Position="Right" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#E2E8F0"/>
+    <Border ss:Position="Top" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#E2E8F0"/>
+   </Borders>
+   <NumberFormat ss:Format="_(&quot;Rp&quot;* #,##0_);_(&quot;Rp&quot;* (#,##0);_(&quot;Rp&quot;* &quot;-&quot;_);_(@_)"/>
+  </Style>
+  <Style ss:ID="sCurrencyBold">
+   <Alignment ss:Horizontal="Right" ss:Vertical="Center"/>
+   <Borders>
+    <Border ss:Position="Bottom" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#E2E8F0"/>
+    <Border ss:Position="Left" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#E2E8F0"/>
+    <Border ss:Position="Right" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#E2E8F0"/>
+    <Border ss:Position="Top" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#E2E8F0"/>
+   </Borders>
+   <Font ss:FontName="Calibri" ss:Size="11" ss:Bold="1" ss:Color="#0B1220"/>
+   <NumberFormat ss:Format="_(&quot;Rp&quot;* #,##0_);_(&quot;Rp&quot;* (#,##0);_(&quot;Rp&quot;* &quot;-&quot;_);_(@_)"/>
+  </Style>
+  <Style ss:ID="sTotalLabel">
+   <Alignment ss:Horizontal="Center" ss:Vertical="Center"/>
+   <Borders>
+    <Border ss:Position="Bottom" ss:LineStyle="Double" ss:Weight="3" ss:Color="#1257E3"/>
+    <Border ss:Position="Top" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#1257E3"/>
+   </Borders>
+   <Font ss:FontName="Calibri" ss:Size="11" ss:Bold="1" ss:Color="#0B1220"/>
+   <Interior ss:Color="#EEF2F8" ss:Pattern="Solid"/>
+  </Style>
+  <Style ss:ID="sTotalNum">
+   <Alignment ss:Horizontal="Right" ss:Vertical="Center"/>
+   <Borders>
+    <Border ss:Position="Bottom" ss:LineStyle="Double" ss:Weight="3" ss:Color="#1257E3"/>
+    <Border ss:Position="Top" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#1257E3"/>
+   </Borders>
+   <Font ss:FontName="Calibri" ss:Size="11" ss:Bold="1" ss:Color="#1257E3"/>
+   <Interior ss:Color="#EEF2F8" ss:Pattern="Solid"/>
+   <NumberFormat ss:Format="_(&quot;Rp&quot;* #,##0_);_(&quot;Rp&quot;* (#,##0);_(&quot;Rp&quot;* &quot;-&quot;_);_(@_)"/>
+  </Style>
+ </Styles>
+ <Worksheet ss:Name="Laporan Keuangan">
+  <Table>
+   <Column ss:Width="42"/>
+   <Column ss:Width="95"/>
+   <Column ss:Width="310"/>
+   <Column ss:Width="115"/>
+   <Column ss:Width="115"/>
+   <Column ss:Width="125"/>
+   <Row ss:Height="24">
+    <Cell ss:MergeAcross="5" ss:StyleID="sTitle"><Data ss:Type="String">${tru_escape_xml(titleText)}</Data></Cell>
+   </Row>
+   <Row ss:Height="18">
+    <Cell ss:MergeAcross="5" ss:StyleID="sSub"><Data ss:Type="String">${tru_escape_xml(subText)}</Data></Cell>
+   </Row>
+   <Row ss:Height="10"/>
+   <Row ss:Height="26">
+    <Cell ss:StyleID="sHeader"><Data ss:Type="String">Nomor</Data></Cell>
+    <Cell ss:StyleID="sHeader"><Data ss:Type="String">Tanggal</Data></Cell>
+    <Cell ss:StyleID="sHeader"><Data ss:Type="String">Keterangan</Data></Cell>
+    <Cell ss:StyleID="sHeader"><Data ss:Type="String">Pemasukan</Data></Cell>
+    <Cell ss:StyleID="sHeader"><Data ss:Type="String">Pengeluaran</Data></Cell>
+    <Cell ss:StyleID="sHeader"><Data ss:Type="String">Saldo</Data></Cell>
+   </Row>
+   ${dataRowsXml}
+   <Row ss:Height="25">
+    <Cell ss:MergeAcross="2" ss:StyleID="sTotalLabel"><Data ss:Type="String">TOTAL KESELURUHAN</Data></Cell>
+    <Cell ss:StyleID="sTotalNum"><Data ss:Type="Number">${totalMasuk}</Data></Cell>
+    <Cell ss:StyleID="sTotalNum"><Data ss:Type="Number">${totalKeluar}</Data></Cell>
+    <Cell ss:StyleID="sTotalNum"><Data ss:Type="Number">${saldoAkhir}</Data></Cell>
+   </Row>
+  </Table>
+ </Worksheet>
+</Workbook>`;
+
+  const blob = new Blob([xmlDoc], { type: 'application/vnd.ms-excel;charset=utf-8;' });
+  const link = document.createElement('a');
+  link.href = URL.createObjectURL(blob);
+  link.download = `Laporan-Keuangan-Urunan-${new Date().toISOString().slice(0, 10)}.xls`;
+  link.click();
+}
+
+/**
+ * Mengunduh Laporan Keuangan dalam format CSV (6 Kolom Baku)
+ * @param {{ suhunList: Array, donaturList: Array, kasList: Array }} params
+ */
+function tru_download_ledger_csv({ suhunList, donaturList, kasList }) {
+  const { rows, totalMasuk, totalKeluar, saldoAkhir } = tru_build_ledger_rows(
+    suhunList,
+    donaturList,
+    kasList
+  );
+
+  const headers = ['Nomor', 'Tanggal', 'Keterangan', 'Pemasukan', 'Pengeluaran', 'Saldo'];
+  const bodyLines = rows.map((r) =>
+    [
+      r.nomor,
+      `"${String(r.tanggal).replace(/"/g, '""')}"`,
+      `"${String(r.keterangan).replace(/"/g, '""')}"`,
+      r.pemasukan,
+      r.pengeluaran,
+      r.saldo
+    ].join(',')
+  );
+
+  bodyLines.push(['', '', '"TOTAL KESELURUHAN"', totalMasuk, totalKeluar, saldoAkhir].join(','));
+
+  const csvString = '\uFEFF' + [headers.join(','), ...bodyLines].join('\n');
+  const blob = new Blob([csvString], { type: 'text/csv;charset=utf-8;' });
+  const link = document.createElement('a');
+  link.href = URL.createObjectURL(blob);
+  link.download = `Laporan-Keuangan-Urunan-${new Date().toISOString().slice(0, 10)}.csv`;
+  link.click();
+}
+
+/* #T:J18 */
+/**
+ * Menyusun baris ledger 6 kolom dengan penyensoran nama orang menjadi '***'
+ * Digunakan sebagai fallback lokal apabila endpoint server belum terhubung
+ * @param {Array<Object>} suhunList
+ * @param {Array<Object>} donaturList
+ * @param {Array<Object>} kasList
+ * @returns {{ rows: Array<Object>, totalMasuk: number, totalKeluar: number, saldoAkhir: number }}
+ */
+function tru_build_masked_ledger_rows(suhunList, donaturList, kasList) {
+  const rawEntries = [];
+
+  (suhunList || []).forEach((s) => {
+    const nom = Number(s.nominal_dibayar) || 0;
+    if (nom > 0) {
+      const jmlSantri = Number(s.jumlah_santri) || 1;
+      const viaInfo = s.perantara_setor ? ` - ${s.perantara_setor}` : '';
+      rawEntries.push({
+        tanggal: s.tanggal_setor || '',
+        keterangan: `Urunan Suhun: *** (${jmlSantri} Santri)${viaInfo}`,
+        pemasukan: nom,
+        pengeluaran: 0
+      });
+    }
+  });
+
+  (donaturList || []).forEach((d) => {
+    const nom = Number(d.nominal) || 0;
+    if (nom > 0) {
+      const pos = d.peruntukan ? ` [${d.peruntukan}]` : '';
+      rawEntries.push({
+        tanggal: d.tanggal || '',
+        keterangan: `Donatur: ***${pos}`,
+        pemasukan: nom,
+        pengeluaran: 0
+      });
+    }
+  });
+
+  (kasList || []).forEach((k) => {
+    const nom = Number(k.nominal) || 0;
+    if (nom > 0) {
+      const isMasuk = k.jenis === 'Pemasukan';
+      const kat = k.kategori ? `[${k.kategori}] ` : '';
+      rawEntries.push({
+        tanggal: k.tanggal || '',
+        keterangan: `${kat}${k.uraian || ''}`,
+        pemasukan: isMasuk ? nom : 0,
+        pengeluaran: isMasuk ? 0 : nom
+      });
+    }
+  });
+
+  rawEntries.sort((a, b) => String(a.tanggal).localeCompare(String(b.tanggal)));
+
+  let runningSaldo = 0;
+  let totalMasuk = 0;
+  let totalKeluar = 0;
+
+  const rows = rawEntries.map((item, idx) => {
+    runningSaldo += item.pemasukan - item.pengeluaran;
+    totalMasuk += item.pemasukan;
+    totalKeluar += item.pengeluaran;
+
+    return {
+      nomor: idx + 1,
+      tanggal: item.tanggal ? tru_format_date(item.tanggal) : '-',
+      keterangan: item.keterangan,
+      pemasukan: item.pemasukan,
+      pengeluaran: item.pengeluaran,
+      saldo: runningSaldo
+    };
+  });
+
+  return {
+    rows,
+    totalMasuk,
+    totalKeluar,
+    saldoAkhir: runningSaldo
+  };
+}
+/* /#T:J18 */
+/* /#T:J16 */
+
+  </script>
+  <script type="text/babel">
+/* #T:J05 */
+'use strict';
+
+/**
+ * Kumpulan Ikon Vektor SVG (1.5px stroke, round caps & joins — Anti-Emoji UI)
+ */
+const TruIcon = ({ name, size = 18, className = '' }) => {
+  const props = {
+    width: size,
+    height: size,
+    viewBox: '0 0 24 24',
+    fill: 'none',
+    stroke: 'currentColor',
+    strokeWidth: 1.75,
+    strokeLinecap: 'round',
+    strokeLinejoin: 'round',
+    className: className,
+    'aria-hidden': 'true'
+  };
+
+  switch (name) {
+    case 'home':
+      return (
+        <svg {...props}>
+          <path d="M3 10.5L12 3l9 7.5" />
+          <path d="M5 9.5V19a1 1 0 001 1h12a1 1 0 001-1V9.5" />
+        </svg>
+      );
+    case 'users':
+      return (
+        <svg {...props}>
+          <path d="M16 21v-2a4 4 0 00-4-4H6a4 4 0 00-4 4v2" />
+          <circle cx="9" cy="7" r="4" />
+          <path d="M22 21v-2a4 4 0 00-3-3.87" />
+          <path d="M16 3.13a4 4 0 010 7.75" />
+        </svg>
+      );
+    case 'heart':
+      return (
+        <svg {...props}>
+          <path d="M20.84 4.61a5.5 5.5 0 00-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 00-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 000-7.78z" />
+        </svg>
+      );
+    case 'wallet':
+      return (
+        <svg {...props}>
+          <path d="M21 12V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2h14a2 2 0 002-2v-5z" />
+          <path d="M16 12h5v4h-5a2 2 0 010-4z" />
+        </svg>
+      );
+    case 'settings':
+      return (
+        <svg {...props}>
+          <circle cx="12" cy="12" r="3" />
+          <path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 01-2.83 2.83l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09a1.65 1.65 0 00-1-1.51 1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83-2.83l.06-.06a1.65 1.65 0 00.33-1.82 1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09a1.65 1.65 0 001.51-1 1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 012.83-2.83l.06.06a1.65 1.65 0 001.82.33H9a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 2.83l-.06.06a1.65 1.65 0 00-.33 1.82V9a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z" />
+        </svg>
+      );
+    case 'plus':
+      return (
+        <svg {...props}>
+          <line x1="12" y1="5" x2="12" y2="19" />
+          <line x1="5" y1="12" x2="19" y2="12" />
+        </svg>
+      );
+    case 'check':
+      return (
+        <svg {...props}>
+          <polyline points="20 6 9 17 4 12" />
+        </svg>
+      );
+    case 'sync':
+      return (
+        <svg {...props}>
+          <polyline points="23 4 23 10 17 10" />
+          <polyline points="1 20 1 14 7 14" />
+          <path d="M3.51 9a9 9 0 0114.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0020.49 15" />
+        </svg>
+      );
+    case 'search':
+      return (
+        <svg {...props}>
+          <circle cx="11" cy="11" r="8" />
+          <line x1="21" y1="21" x2="16.65" y2="16.65" />
+        </svg>
+      );
+    case 'edit':
+      return (
+        <svg {...props}>
+          <path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7" />
+          <path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z" />
+        </svg>
+      );
+    case 'trash':
+      return (
+        <svg {...props}>
+          <polyline points="3 6 5 6 21 6" />
+          <path d="M19 6v14a2 2 0 01-2 2H7a2 2 0 01-2-2V6m3 0V4a2 2 0 012-2h4a2 2 0 012 2v2" />
+        </svg>
+      );
+    case 'download':
+      return (
+        <svg {...props}>
+          <path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4" />
+          <polyline points="7 10 12 15 17 10" />
+          <line x1="12" y1="15" x2="12" y2="3" />
+        </svg>
+      );
+    case 'close':
+      return (
+        <svg {...props}>
+          <line x1="18" y1="6" x2="6" y2="18" />
+          <line x1="6" y1="6" x2="18" y2="18" />
+        </svg>
+      );
+    case 'calendar':
+      return (
+        <svg {...props}>
+          <rect x="3" y="4" width="18" height="18" rx="2" ry="2" />
+          <line x1="16" y1="2" x2="16" y2="6" />
+          <line x1="8" y1="2" x2="8" y2="6" />
+          <line x1="3" y1="10" x2="21" y2="10" />
+        </svg>
+      );
+    default:
+      return (
+        <svg {...props}>
+          <circle cx="12" cy="12" r="9" />
+        </svg>
+      );
+  }
+};
+
+/**
+ * Brand Mark Cincin Geometris Tru Dev (sesuai DESIGN.md)
+ */
+const TruRingMark = ({ size = 24 }) => (
+  <svg width={size} height={size} viewBox="0 0 32 32" fill="none" aria-hidden="true">
+    <defs>
+      <linearGradient id="tru_mark_sweep" x1="4" y1="4" x2="28" y2="28" gradientUnits="userSpaceOnUse">
+        <stop offset="0%" stopColor="#DCEBFD" />
+        <stop offset="100%" stopColor="#1257E3" />
+      </linearGradient>
+    </defs>
+    <circle cx="16" cy="16" r="11" stroke="url(#tru_mark_sweep)" strokeWidth="4.5" />
+    <circle cx="16" cy="16" r="3.5" fill="#1257E3" />
+  </svg>
+);
+
+/**
+ * Indikator Status Jaringan & Dual-Sync Outbox
+ */
+const TruSyncBadge = ({ syncState, pendingCount, onSyncClick }) => {
+  let tone = 'tru-chip--success';
+  let label = 'Tersinkron';
+
+  if (syncState === 'offline') {
+    tone = 'tru-chip--neutral';
+    label = pendingCount > 0 ? `Offline (${pendingCount} antre)` : 'Mode Offline';
+  } else if (syncState === 'syncing') {
+    tone = 'tru-chip--warning';
+    label = 'Menyinkronkan...';
+  } else if (pendingCount > 0) {
+    tone = 'tru-chip--warning';
+    label = `${pendingCount} Antrean Outbox`;
+  }
+
+  return (
+    <button
+      type="button"
+      onClick={onSyncClick}
+      className={`tru-chip ${tone} cursor-pointer border-0 transition-transform active:scale-95`}
+      title="Klik untuk menyinkronkan antrean ke Google Sheets"
+    >
+      <span
+        className="w-2 h-2 rounded-full inline-block"
+        style={{
+          backgroundColor:
+            syncState === 'offline'
+              ? '#64748B'
+              : syncState === 'syncing' || pendingCount > 0
+              ? '#D97706'
+              : '#176B39'
+        }}
+      />
+      <span>{label}</span>
+    </button>
+  );
+};
+
+/**
+ * Notifikasi Toast Ringkas Non-Blocking
+ */
+const TruToast = ({ toast, onClose }) => {
+  if (!toast) return null;
+  const isError = toast.type === 'error';
+
+  return (
+    <div
+      role="status"
+      aria-live="polite"
+      className="fixed bottom-20 md:bottom-6 right-4 left-4 md:left-auto md:max-w-sm z-50 flex items-center justify-between gap-3 px-4 py-3 rounded-2xl shadow-lg border"
+      style={{
+        backgroundColor: isError ? '#FDE7E5' : '#0B1220',
+        color: isError ? '#C5221F' : '#FFFFFF',
+        borderColor: isError ? 'rgba(197,34,31,0.2)' : 'rgba(255,255,255,0.12)'
+      }}
+    >
+      <div className="flex items-center gap-2.5 text-sm font-medium">
+        <TruIcon name={isError ? 'close' : 'check'} size={16} />
+        <span>{toast.msg}</span>
+      </div>
+      <button
+        type="button"
+        onClick={onClose}
+        className="p-1 opacity-75 hover:opacity-100 bg-transparent border-0 text-current cursor-pointer"
+        aria-label="Tutup notifikasi"
+      >
+        <TruIcon name="close" size={14} />
+      </button>
+    </div>
+  );
+};
+/* /#T:J05 */
+
+
+/* #T:J06 */
+'use strict';
+
+const TRU_NAV_ITEMS = [
+  { id: 'home', label: 'Ringkasan', icon: 'home' },
+  { id: 'suhun', label: 'Urunan Suhun', icon: 'users' },
+  { id: 'donatur', label: 'Donatur', icon: 'heart' },
+  { id: 'kas', label: 'Buku Kas', icon: 'wallet' },
+  { id: 'settings', label: 'Pengaturan', icon: 'settings' }
+];
+
+const TruHeader = ({ activeTab, onSelectTab, syncState, pendingCount, onManualSync, eventConfig }) => {
+  return (
+    <header className="sticky top-0 z-30 pt-2 pb-2 px-3 md:px-6">
+      <div
+        className="tru-container flex items-center justify-between gap-2 px-4 py-2.5 rounded-full border"
+        style={{
+          backgroundColor: 'rgba(255, 255, 255, 0.88)',
+          backdropFilter: 'blur(16px)',
+          borderColor: 'var(--tru-hairline-strong)',
+          boxShadow: '0 10px 28px -16px var(--tru-shadow)'
+        }}
+      >
+        {/* Brand & Versi */}
+        <div className="flex items-center gap-2.5 min-w-0">
+          <TruRingMark size={26} />
+          <div className="min-w-0">
+            <div className="flex items-center gap-1.5">
+              <span className="tru-heading font-semibold text-base md:text-lg text-[#0B1220] tru-clip">
+                {TRU_APP_NAME}
+              </span>
+              <span className="text-[11px] font-medium px-2 py-0.5 rounded-full bg-[#EEF2F8] text-[#5A6475]">
+                v{TRU_APP_VERSION}
+              </span>
+            </div>
+            <p className="hidden sm:block text-xs text-[#5A6475] tru-clip m-0">
+              {eventConfig.institutionName}
+            </p>
+          </div>
+        </div>
+
+        {/* Desktop Nav Pill */}
+        <nav aria-label="Navigasi Utama" className="hidden lg:flex items-center gap-1 p-1 rounded-full bg-[#EEF2F8]">
+          {TRU_NAV_ITEMS.map((item) => {
+            const isActive = activeTab === item.id;
+            return (
+              <button
+                key={item.id}
+                type="button"
+                onClick={() => onSelectTab(item.id)}
+                className="inline-flex items-center gap-2 px-4 h-9 rounded-full text-sm font-medium border-0 cursor-pointer transition-all"
+                style={{
+                  backgroundColor: isActive ? '#FFFFFF' : 'transparent',
+                  color: isActive ? '#0B1220' : '#5A6475',
+                  boxShadow: isActive ? '0 2px 6px rgba(11,18,32,0.06)' : 'none'
+                }}
+              >
+                <TruIcon name={item.icon} size={16} />
+                <span>{item.label}</span>
+              </button>
+            );
+          })}
+        </nav>
+
+        {/* Sync Status Badge */}
+        <div className="flex items-center gap-2 shrink-0">
+          <TruSyncBadge
+            syncState={syncState}
+            pendingCount={pendingCount}
+            onSyncClick={onManualSync}
+          />
+        </div>
+      </div>
+    </header>
+  );
+};
+
+const TruBottomNav = ({ activeTab, onSelectTab }) => {
+  return (
+    <nav
+      aria-label="Navigasi Mobile"
+      className="lg:hidden fixed bottom-0 left-0 right-0 z-30 border-t px-1 py-1.5"
+      style={{
+        backgroundColor: 'rgba(255, 255, 255, 0.95)',
+        backdropFilter: 'blur(16px)',
+        borderColor: 'var(--tru-hairline-strong)'
+      }}
+    >
+      <div className="grid grid-cols-5 gap-0.5 max-w-lg mx-auto">
+        {TRU_NAV_ITEMS.map((item) => {
+          const isActive = activeTab === item.id;
+          return (
+            <button
+              key={item.id}
+              type="button"
+              onClick={() => onSelectTab(item.id)}
+              className="flex flex-col items-center justify-center py-1.5 px-1 rounded-xl border-0 bg-transparent cursor-pointer transition-colors"
+              style={{
+                color: isActive ? 'var(--tru-primary)' : 'var(--tru-on-surface-variant)'
+              }}
+            >
+              <div
+                className="w-8 h-7 rounded-full flex items-center justify-center mb-0.5"
+                style={{
+                  backgroundColor: isActive ? 'var(--tru-tint)' : 'transparent'
+                }}
+              >
+                <TruIcon name={item.icon} size={17} />
+              </div>
+              <span className="text-[11px] font-medium tru-clip max-w-full">
+                {item.id === 'suhun' ? 'Urunan' : item.label}
+              </span>
+            </button>
+          );
+        })}
+      </div>
+    </nav>
+  );
+};
+/* /#T:J06 */
+
+
+/* #T:J07 */
+'use strict';
+
+const TruModalSuhun = ({ isOpen, initialData, eventConfig, onClose, onSave }) => {
+  const [namaWali, setNamaWali] = useState('');
+  const [daftarSantri, setDaftarSantri] = useState('');
+  const [jumlahSantri, setJumlahSantri] = useState(1);
+  const [kampung, setKampung] = useState('');
+  const [nominalDibayar, setNominalDibayar] = useState('');
+  const [jumlahPipiti, setJumlahPipiti] = useState(10);
+  const [statusPipiti, setStatusPipiti] = useState('Belum');
+  const [perantaraSetor, setPerantaraSetor] = useState('Langsung ke Bendahara');
+  const [isKeringanan, setIsKeringanan] = useState(false);
+  const [tanggalSetor, setTanggalSetor] = useState('');
+  const [catatan, setCatatan] = useState('');
+  const [errorMsg, setErrorMsg] = useState('');
+
+  useEffect(() => {
+    if (!isOpen) return;
+    setErrorMsg('');
+    if (initialData) {
+      setNamaWali(initialData.nama_wali || '');
+      setDaftarSantri(initialData.daftar_santri || '');
+      setJumlahSantri(initialData.jumlah_santri || 1);
+      setKampung(initialData.kampung || '');
+      setNominalDibayar(String(initialData.nominal_dibayar || 0));
+      setJumlahPipiti(
+        initialData.jumlah_pipiti !== undefined
+          ? initialData.jumlah_pipiti
+          : eventConfig.targetPipitiPerSuhun
+      );
+      setStatusPipiti(initialData.status_pipiti || 'Belum');
+      setPerantaraSetor(initialData.perantara_setor || 'Langsung ke Bendahara');
+      setIsKeringanan(Boolean(initialData.is_keringanan));
+      setTanggalSetor(initialData.tanggal_setor || new Date().toISOString().slice(0, 10));
+      setCatatan(initialData.catatan || '');
+    } else {
+      setNamaWali('');
+      setDaftarSantri('');
+      setJumlahSantri(1);
+      setKampung('');
+      setNominalDibayar(String(eventConfig.targetPerSuhun));
+      setJumlahPipiti(eventConfig.targetPipitiPerSuhun);
+      setStatusPipiti('Belum');
+      setPerantaraSetor('Langsung ke Bendahara');
+      setIsKeringanan(false);
+      setTanggalSetor(new Date().toISOString().slice(0, 10));
+      setCatatan('');
+    }
+  }, [isOpen, initialData, eventConfig]);
+
+  if (!isOpen) return null;
+
+  const handleSubmit = (e) => {
+    e.preventDefault();
+    const cleanWali = tru_sanitize_text(namaWali);
+    if (!cleanWali) {
+      setErrorMsg('Nama Wali Santri / Kepala Suhun wajib diisi.');
+      return;
+    }
+
+    const record = {
+      id: initialData && initialData.id ? initialData.id : tru_uuid(),
+      nama_wali: cleanWali,
+      daftar_santri: tru_sanitize_text(daftarSantri),
+      jumlah_santri: Math.max(1, parseInt(jumlahSantri, 10) || 1),
+      kampung: tru_sanitize_text(kampung),
+      nominal_dibayar: tru_parse_number(nominalDibayar),
+      jumlah_pipiti: Math.max(0, parseInt(jumlahPipiti, 10) || 0),
+      status_pipiti: statusPipiti,
+      perantara_setor: perantaraSetor,
+      is_keringanan: Boolean(isKeringanan),
+      tanggal_setor: tanggalSetor || new Date().toISOString().slice(0, 10),
+      catatan: tru_sanitize_text(catatan),
+      sync_status: 'pending',
+      updated_at: new Date().toISOString()
+    };
+
+    onSave(record);
+  };
+
+  const applyPreset = (nominal, pipiti, pipitiStat) => {
+    setNominalDibayar(String(nominal));
+    setJumlahPipiti(pipiti);
+    setStatusPipiti(pipitiStat);
+    setIsKeringanan(false);
+  };
+
+  return (
+    <div
+      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4"
+      style={{ backgroundColor: 'rgba(11, 18, 32, 0.5)' }}
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="tru-modal-suhun-title"
+    >
+      <div className="w-full sm:max-w-lg max-h-[92vh] overflow-y-auto rounded-t-3xl sm:rounded-3xl bg-white p-5 sm:p-6 shadow-2xl">
+        <div className="flex items-center justify-between gap-3 pb-4 border-b border-[#E2E8F0]">
+          <div>
+            <h2 id="tru-modal-suhun-title" className="tru-heading text-lg font-semibold text-[#0B1220] m-0">
+              {initialData ? 'Edit Data Urunan Suhun' : 'Tambah Data Urunan Suhun'}
+            </h2>
+            <p className="text-xs text-[#5A6475] m-0 mt-0.5">
+              Hitungan per suhun (1 keluarga bisa lebih dari 1 santri)
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={onClose}
+            className="w-9 h-9 rounded-full bg-[#EEF2F8] text-[#0B1220] flex items-center justify-center border-0 cursor-pointer"
+            aria-label="Tutup modal"
+          >
+            <TruIcon name="close" size={18} />
+          </button>
+        </div>
+
+        <form onSubmit={handleSubmit} className="space-y-4 mt-4">
+          {errorMsg && (
+            <div className="p-3 rounded-xl bg-[#FDE7E5] text-[#C5221F] text-sm font-medium">
+              {errorMsg}
+            </div>
+          )}
+
+          {/* Preset Cepat Musyawarah */}
+          <div>
+            <span className="block text-xs font-medium text-[#5A6475] mb-1.5">
+              Pilihan Cepat Hasil Musyawarah:
+            </span>
+            <div className="flex flex-wrap gap-2">
+              <button
+                type="button"
+                onClick={() => applyPreset(100000, 10, 'Sudah')}
+                className="tru-btn-secondary text-xs h-8 px-3"
+              >
+                Standar (100rb + 10 Pipiti)
+              </button>
+              <button
+                type="button"
+                onClick={() => applyPreset(200000, 20, 'Sudah')}
+                className="tru-btn-secondary text-xs h-8 px-3"
+              >
+                Lebih (200rb + 20 Pipiti)
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setIsKeringanan(true);
+                  setStatusPipiti('Tidak Numpeng');
+                }}
+                className="tru-btn-secondary text-xs h-8 px-3"
+              >
+                Keringanan / Sakadugana
+              </button>
+            </div>
+          </div>
+
+          <div>
+            <label className="block text-sm font-medium text-[#0B1220] mb-1">
+              Nama Wali Santri / Kepala Suhun *
+            </label>
+            <input
+              type="text"
+              className="tru-field"
+              placeholder="Contoh: Bpk. H. Ahmad Fauzi"
+              value={namaWali}
+              onChange={(e) => setNamaWali(e.target.value)}
+              required
+            />
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div className="sm:col-span-2">
+              <label className="block text-sm font-medium text-[#0B1220] mb-1">
+                Nama Putra/Putri (Santri)
+              </label>
+              <input
+                type="text"
+                className="tru-field"
+                placeholder="Contoh: M. Rizki & Neng Salma"
+                value={daftarSantri}
+                onChange={(e) => setDaftarSantri(e.target.value)}
+              />
+            </div>
+            <div>
+              <label className="block text-sm font-medium text-[#0B1220] mb-1">
+                Jml Santri
+              </label>
+              <input
+                type="number"
+                min="1"
+                max="15"
+                className="tru-field tru-num"
+                value={jumlahSantri}
+                onChange={(e) => setJumlahSantri(e.target.value)}
+              />
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label className="block text-sm font-medium text-[#0B1220] mb-1">
+                Nominal Urunan Dibayar (Rp)
+              </label>
+              <input
+                type="number"
+                min="0"
+                step="1000"
+                className="tru-field tru-num"
+                placeholder="100000"
+                value={nominalDibayar}
+                onChange={(e) => setNominalDibayar(e.target.value)}
+              />
+            </div>
+            <div>
+              <label className="block text-sm font-medium text-[#0B1220] mb-1">
+                Kampung / RT
+              </label>
+              <input
+                type="text"
+                className="tru-field"
+                placeholder="Contoh: Kp. Sindanghayu"
+                value={kampung}
+                onChange={(e) => setKampung(e.target.value)}
+              />
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label className="block text-sm font-medium text-[#0B1220] mb-1">
+                Status Numpeng Pipiti
+              </label>
+              <select
+                className="tru-field"
+                value={statusPipiti}
+                onChange={(e) => setStatusPipiti(e.target.value)}
+              >
+                <option value="Sudah">Sudah Numpeng</option>
+                <option value="Menyusul">Menyusul (Hari H)</option>
+                <option value="Belum">Belum Konfirmasi</option>
+                <option value="Tidak Numpeng">Tidak Numpeng</option>
+              </select>
+            </div>
+            <div>
+              <label className="block text-sm font-medium text-[#0B1220] mb-1">
+                Jumlah Pipiti
+              </label>
+              <input
+                type="number"
+                min="0"
+                className="tru-field tru-num"
+                value={jumlahPipiti}
+                onChange={(e) => setJumlahPipiti(e.target.value)}
+              />
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label className="block text-sm font-medium text-[#0B1220] mb-1">
+                Disetorkan Melalui
+              </label>
+              <select
+                className="tru-field"
+                value={perantaraSetor}
+                onChange={(e) => setPerantaraSetor(e.target.value)}
+              >
+                {eventConfig.collectors.map((c) => (
+                  <option key={c} value={c}>{c}</option>
+                ))}
+              </select>
+            </div>
+            <div>
+              <label className="block text-sm font-medium text-[#0B1220] mb-1">
+                Tanggal Setor
+              </label>
+              <input
+                type="date"
+                className="tru-field tru-num"
+                value={tanggalSetor}
+                onChange={(e) => setTanggalSetor(e.target.value)}
+              />
+            </div>
+          </div>
+
+          {/* Keringanan Papadon */}
+          <label className="flex items-start gap-3 p-3 rounded-xl bg-[#EEF2F8] cursor-pointer">
+            <input
+              type="checkbox"
+              checked={isKeringanan}
+              onChange={(e) => setIsKeringanan(e.target.checked)}
+              className="mt-1 w-4 h-4 accent-[#1257E3]"
+            />
+            <span className="text-xs text-[#0B1220] leading-relaxed">
+              <strong>Keringanan / Sakadugana (Papadon Guru Ngaos):</strong> Tandai jika wali santri sedang sempit rezeki sehingga tidak ditagih penuh.
+            </span>
+          </label>
+
+          <div>
+            <label className="block text-sm font-medium text-[#0B1220] mb-1">
+              Catatan Tambahan
+            </label>
+            <input
+              type="text"
+              className="tru-field"
+              placeholder="Contoh: Titip ke Ust. Yayan / Lunas tunai"
+              value={catatan}
+              onChange={(e) => setCatatan(e.target.value)}
+            />
+          </div>
+
+          <div className="flex items-center justify-end gap-2 pt-3 border-t border-[#E2E8F0]">
+            <button type="button" onClick={onClose} className="tru-btn-secondary">
+              Batal
+            </button>
+            <button type="submit" className="tru-btn-primary">
+              <TruIcon name="check" size={16} />
+              <span>Simpan Instan</span>
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  );
+};
+/* /#T:J07 */
+
+
+/* #T:J08 */
+'use strict';
+
+const TruModalDonatur = ({ isOpen, initialData, eventConfig, onClose, onSave }) => {
+  const [namaDonatur, setNamaDonatur] = useState('');
+  const [peruntukan, setPeruntukan] = useState(TRU_DONATUR_PURPOSES[0]);
+  const [nominal, setNominal] = useState('');
+  const [tanggal, setTanggal] = useState('');
+  const [perantara, setPerantara] = useState('Langsung ke Bendahara');
+  const [keterangan, setKeterangan] = useState('');
+  const [errorMsg, setErrorMsg] = useState('');
+
+  useEffect(() => {
+    if (!isOpen) return;
+    setErrorMsg('');
+    if (initialData) {
+      setNamaDonatur(initialData.nama_donatur || '');
+      setPeruntukan(initialData.peruntukan || TRU_DONATUR_PURPOSES[0]);
+      setNominal(String(initialData.nominal || ''));
+      setTanggal(initialData.tanggal || new Date().toISOString().slice(0, 10));
+      setPerantara(initialData.perantara || 'Langsung ke Bendahara');
+      setKeterangan(initialData.keterangan || '');
+    } else {
+      setNamaDonatur('');
+      setPeruntukan(TRU_DONATUR_PURPOSES[0]);
+      setNominal('');
+      setTanggal(new Date().toISOString().slice(0, 10));
+      setPerantara('Langsung ke Bendahara');
+      setKeterangan('');
+    }
+  }, [isOpen, initialData]);
+
+  if (!isOpen) return null;
+
+  const handleSubmit = (e) => {
+    e.preventDefault();
+    const cleanName = tru_sanitize_text(namaDonatur);
+    const nomValue = tru_parse_number(nominal);
+    if (!cleanName) {
+      setErrorMsg('Nama donatur wajib diisi (boleh "Hamba Allah").');
+      return;
+    }
+    if (nomValue <= 0) {
+      setErrorMsg('Nominal donasi harus lebih dari Rp 0.');
+      return;
+    }
+
+    onSave({
+      id: initialData && initialData.id ? initialData.id : tru_uuid(),
+      nama_donatur: cleanName,
+      peruntukan: peruntukan,
+      nominal: nomValue,
+      tanggal: tanggal || new Date().toISOString().slice(0, 10),
+      perantara: perantara,
+      keterangan: tru_sanitize_text(keterangan),
+      sync_status: 'pending',
+      updated_at: new Date().toISOString()
+    });
+  };
+
+  return (
+    <div
+      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4"
+      style={{ backgroundColor: 'rgba(11, 18, 32, 0.5)' }}
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="tru-modal-donatur-title"
+    >
+      <div className="w-full sm:max-w-md max-h-[92vh] overflow-y-auto rounded-t-3xl sm:rounded-3xl bg-white p-5 sm:p-6 shadow-2xl">
+        <div className="flex items-center justify-between gap-3 pb-4 border-b border-[#E2E8F0]">
+          <div>
+            <h2 id="tru-modal-donatur-title" className="tru-heading text-lg font-semibold text-[#0B1220] m-0">
+              {initialData ? 'Edit Donatur / Shodaqoh' : 'Catat Donatur Sukarela'}
+            </h2>
+            <p className="text-xs text-[#5A6475] m-0 mt-0.5">
+              Batas penerimaan donatur: {tru_format_date(eventConfig.donorDeadline)}
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={onClose}
+            className="w-9 h-9 rounded-full bg-[#EEF2F8] text-[#0B1220] flex items-center justify-center border-0 cursor-pointer"
+            aria-label="Tutup modal"
+          >
+            <TruIcon name="close" size={18} />
+          </button>
+        </div>
+
+        <form onSubmit={handleSubmit} className="space-y-4 mt-4">
+          {errorMsg && (
+            <div className="p-3 rounded-xl bg-[#FDE7E5] text-[#C5221F] text-sm font-medium">
+              {errorMsg}
+            </div>
+          )}
+
+          <div>
+            <label className="block text-sm font-medium text-[#0B1220] mb-1">
+              Nama Donatur / Muhsinin *
+            </label>
+            <input
+              type="text"
+              className="tru-field"
+              placeholder="Contoh: Bpk. H. Ridwan / Hamba Allah"
+              value={namaDonatur}
+              onChange={(e) => setNamaDonatur(e.target.value)}
+              required
+            />
+          </div>
+
+          <div>
+            <label className="block text-sm font-medium text-[#0B1220] mb-1">
+              Peruntukan Donasi (Hasil Musyawarah)
+            </label>
+            <select
+              className="tru-field"
+              value={peruntukan}
+              onChange={(e) => setPeruntukan(e.target.value)}
+            >
+              {TRU_DONATUR_PURPOSES.map((p) => (
+                <option key={p} value={p}>{p}</option>
+              ))}
+            </select>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label className="block text-sm font-medium text-[#0B1220] mb-1">
+                Nominal (Rp) *
+              </label>
+              <input
+                type="number"
+                min="1000"
+                step="1000"
+                className="tru-field tru-num"
+                placeholder="250000"
+                value={nominal}
+                onChange={(e) => setNominal(e.target.value)}
+                required
+              />
+            </div>
+            <div>
+              <label className="block text-sm font-medium text-[#0B1220] mb-1">
+                Tanggal Diterima
+              </label>
+              <input
+                type="date"
+                className="tru-field tru-num"
+                value={tanggal}
+                onChange={(e) => setTanggal(e.target.value)}
+              />
+            </div>
+          </div>
+
+          <div>
+            <label className="block text-sm font-medium text-[#0B1220] mb-1">
+              Diterima Melalui
+            </label>
+            <select
+              className="tru-field"
+              value={perantara}
+              onChange={(e) => setPerantara(e.target.value)}
+            >
+              {eventConfig.collectors.map((c) => (
+                <option key={c} value={c}>{c}</option>
+              ))}
+            </select>
+          </div>
+
+          <div>
+            <label className="block text-sm font-medium text-[#0B1220] mb-1">
+              Keterangan / Doa
+            </label>
+            <input
+              type="text"
+              className="tru-field"
+              placeholder="Contoh: Khusus tambahan hadrohan santri"
+              value={keterangan}
+              onChange={(e) => setKeterangan(e.target.value)}
+            />
+          </div>
+
+          <div className="flex items-center justify-end gap-2 pt-3 border-t border-[#E2E8F0]">
+            <button type="button" onClick={onClose} className="tru-btn-secondary">
+              Batal
+            </button>
+            <button type="submit" className="tru-btn-primary">
+              <TruIcon name="check" size={16} />
+              <span>Simpan Donatur</span>
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  );
+};
+
+const TruModalKas = ({ isOpen, initialData, onClose, onSave }) => {
+  const [tanggal, setTanggal] = useState('');
+  const [jenis, setJenis] = useState('Pengeluaran');
+  const [kategori, setKategori] = useState(TRU_KAS_CATEGORIES[0]);
+  const [nominal, setNominal] = useState('');
+  const [uraian, setUraian] = useState('');
+  const [penanggungJawab, setPenanggungJawab] = useState('');
+  const [errorMsg, setErrorMsg] = useState('');
+
+  useEffect(() => {
+    if (!isOpen) return;
+    setErrorMsg('');
+    if (initialData) {
+      setTanggal(initialData.tanggal || new Date().toISOString().slice(0, 10));
+      setJenis(initialData.jenis || 'Pengeluaran');
+      setKategori(initialData.kategori || TRU_KAS_CATEGORIES[0]);
+      setNominal(String(initialData.nominal || ''));
+      setUraian(initialData.uraian || '');
+      setPenanggungJawab(initialData.penanggung_jawab || '');
+    } else {
+      setTanggal(new Date().toISOString().slice(0, 10));
+      setJenis('Pengeluaran');
+      setKategori(TRU_KAS_CATEGORIES[0]);
+      setNominal('');
+      setUraian('');
+      setPenanggungJawab('Bendahara Panitia');
+    }
+  }, [isOpen, initialData]);
+
+  if (!isOpen) return null;
+
+  const handleSubmit = (e) => {
+    e.preventDefault();
+    const nomValue = tru_parse_number(nominal);
+    const cleanUraian = tru_sanitize_text(uraian);
+    if (!cleanUraian) {
+      setErrorMsg('Uraian keperluan / transaksi wajib diisi.');
+      return;
+    }
+    if (nomValue <= 0) {
+      setErrorMsg('Nominal transaksi harus lebih dari Rp 0.');
+      return;
+    }
+
+    onSave({
+      id: initialData && initialData.id ? initialData.id : tru_uuid(),
+      tanggal: tanggal || new Date().toISOString().slice(0, 10),
+      jenis: jenis,
+      kategori: kategori,
+      nominal: nomValue,
+      uraian: cleanUraian,
+      penanggung_jawab: tru_sanitize_text(penanggungJawab),
+      sync_status: 'pending',
+      updated_at: new Date().toISOString()
+    });
+  };
+
+  return (
+    <div
+      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4"
+      style={{ backgroundColor: 'rgba(11, 18, 32, 0.5)' }}
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="tru-modal-kas-title"
+    >
+      <div className="w-full sm:max-w-md max-h-[92vh] overflow-y-auto rounded-t-3xl sm:rounded-3xl bg-white p-5 sm:p-6 shadow-2xl">
+        <div className="flex items-center justify-between gap-3 pb-4 border-b border-[#E2E8F0]">
+          <h2 id="tru-modal-kas-title" className="tru-heading text-lg font-semibold text-[#0B1220] m-0">
+            {initialData ? 'Edit Mutasi Buku Kas' : 'Catat Pemasukan / Pengeluaran'}
+          </h2>
+          <button
+            type="button"
+            onClick={onClose}
+            className="w-9 h-9 rounded-full bg-[#EEF2F8] text-[#0B1220] flex items-center justify-center border-0 cursor-pointer"
+            aria-label="Tutup modal"
+          >
+            <TruIcon name="close" size={18} />
+          </button>
+        </div>
+
+        <form onSubmit={handleSubmit} className="space-y-4 mt-4">
+          {errorMsg && (
+            <div className="p-3 rounded-xl bg-[#FDE7E5] text-[#C5221F] text-sm font-medium">
+              {errorMsg}
+            </div>
+          )}
+
+          <div className="grid grid-cols-2 gap-2 p-1 rounded-full bg-[#EEF2F8]">
+            {['Pengeluaran', 'Pemasukan'].map((opt) => (
+              <button
+                key={opt}
+                type="button"
+                onClick={() => setJenis(opt)}
+                className="h-10 rounded-full text-sm font-medium border-0 cursor-pointer transition-all"
+                style={{
+                  backgroundColor: jenis === opt ? '#FFFFFF' : 'transparent',
+                  color: jenis === opt ? (opt === 'Pengeluaran' ? '#C5221F' : '#176B39') : '#5A6475',
+                  boxShadow: jenis === opt ? '0 2px 6px rgba(11,18,32,0.06)' : 'none'
+                }}
+              >
+                {opt}
+              </button>
+            ))}
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label className="block text-sm font-medium text-[#0B1220] mb-1">
+                Tanggal
+              </label>
+              <input
+                type="date"
+                className="tru-field tru-num"
+                value={tanggal}
+                onChange={(e) => setTanggal(e.target.value)}
+              />
+            </div>
+            <div>
+              <label className="block text-sm font-medium text-[#0B1220] mb-1">
+                Nominal (Rp) *
+              </label>
+              <input
+                type="number"
+                min="100"
+                step="100"
+                className="tru-field tru-num"
+                placeholder="150000"
+                value={nominal}
+                onChange={(e) => setNominal(e.target.value)}
+                required
+              />
+            </div>
+          </div>
+
+          <div>
+            <label className="block text-sm font-medium text-[#0B1220] mb-1">
+              Pos Anggaran / Kategori
+            </label>
+            <select
+              className="tru-field"
+              value={kategori}
+              onChange={(e) => setKategori(e.target.value)}
+            >
+              {TRU_KAS_CATEGORIES.map((cat) => (
+                <option key={cat} value={cat}>{cat}</option>
+              ))}
+            </select>
+          </div>
+
+          <div>
+            <label className="block text-sm font-medium text-[#0B1220] mb-1">
+              Uraian Keperluan / Barang *
+            </label>
+            <input
+              type="text"
+              className="tru-field"
+              placeholder="Contoh: Kadeudeuh Mubaligh / Cetak Spanduk Rajaban"
+              value={uraian}
+              onChange={(e) => setUraian(e.target.value)}
+              required
+            />
+          </div>
+
+          <div>
+            <label className="block text-sm font-medium text-[#0B1220] mb-1">
+              Penanggung Jawab / Seksi
+            </label>
+            <input
+              type="text"
+              className="tru-field"
+              placeholder="Contoh: Bendahara / Seksi Konsumsi"
+              value={penanggungJawab}
+              onChange={(e) => setPenanggungJawab(e.target.value)}
+            />
+          </div>
+
+          <div className="flex items-center justify-end gap-2 pt-3 border-t border-[#E2E8F0]">
+            <button type="button" onClick={onClose} className="tru-btn-secondary">
+              Batal
+            </button>
+            <button type="submit" className="tru-btn-primary">
+              <TruIcon name="check" size={16} />
+              <span>Simpan Transaksi</span>
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  );
+};
+/* /#T:J08 */
+
+
+/* #T:J09 */
+'use strict';
+
+const TruHomePage = ({
+  suhunList,
+  donaturList,
+  kasList,
+  eventConfig,
+  onOpenAddSuhun,
+  onOpenAddDonatur,
+  onOpenAddKas,
+  onCopyWaliLink,
+  onNavigate
+}) => {
+  const stats = useMemo(() => {
+    const targetPerSuhun = Number(eventConfig.targetPerSuhun) || 100000;
+    let totalUrunanMasuk = 0;
+    let totalSantriTercatat = 0;
+    let countLunas = 0;
+    let countLebih = 0;
+    let countCicil = 0;
+    let countKeringanan = 0;
+    let countBelum = 0;
+    let totalPipitiMasuk = 0;
+
+    suhunList.forEach((s) => {
+      const dibayar = Number(s.nominal_dibayar) || 0;
+      totalUrunanMasuk += dibayar;
+      totalSantriTercatat += Number(s.jumlah_santri) || 1;
+      if (s.status_pipiti === 'Sudah') {
+        totalPipitiMasuk += Number(s.jumlah_pipiti) || 0;
+      }
+
+      const st = tru_compute_suhun_status(s, targetPerSuhun);
+      if (st.code === 'lunas_lebih') countLebih++;
+      else if (st.code === 'lunas') countLunas++;
+      else if (st.code === 'keringanan') countKeringanan++;
+      else if (st.code === 'cicil') countCicil++;
+      else countBelum++;
+    });
+
+    const totalDonatur = donaturList.reduce((acc, d) => acc + (Number(d.nominal) || 0), 0);
+    const danaHadrohan = donaturList
+      .filter((d) => d.peruntukan === 'Dana Tambahan Hadrohan')
+      .reduce((acc, d) => acc + (Number(d.nominal) || 0), 0);
+
+    const kasMasukLain = kasList
+      .filter((k) => k.jenis === 'Pemasukan')
+      .reduce((acc, k) => acc + (Number(k.nominal) || 0), 0);
+    const totalPengeluaran = kasList
+      .filter((k) => k.jenis === 'Pengeluaran')
+      .reduce((acc, k) => acc + (Number(k.nominal) || 0), 0);
+
+    const totalPemasukan = totalUrunanMasuk + totalDonatur + kasMasukLain;
+    const sisaSaldo = totalPemasukan - totalPengeluaran;
+
+    return {
+      totalUrunanMasuk,
+      totalDonatur,
+      danaHadrohan,
+      kasMasukLain,
+      totalPemasukan,
+      totalPengeluaran,
+      sisaSaldo,
+      totalSantriTercatat,
+      countLunas,
+      countLebih,
+      countCicil,
+      countKeringanan,
+      countBelum,
+      totalPipitiMasuk
+    };
+  }, [suhunList, donaturList, kasList, eventConfig]);
+
+  const pengeluaranPerPos = useMemo(() => {
+    const map = {};
+    TRU_KAS_CATEGORIES.forEach((c) => { map[c] = 0; });
+    kasList
+      .filter((k) => k.jenis === 'Pengeluaran')
+      .forEach((k) => {
+        const key = map[k.kategori] !== undefined ? k.kategori : 'Lain-lain';
+        map[key] += Number(k.nominal) || 0;
+      });
+    return Object.entries(map).filter(([, val]) => val > 0);
+  }, [kasList]);
+
+  const santriPct = Math.min(
+    100,
+    Math.round((stats.totalSantriTercatat / (Number(eventConfig.totalSantriTarget) || 56)) * 100)
+  );
+
+  return (
+    <div className="space-y-6">
+      {/* Bento Row 1: 7-col Featured Saldo + 5-col Stacked Info Acara & Target Santri */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
+        {/* Featured Card (7 Kolom) */}
+        <div className="lg:col-span-7 tru-card-tray">
+          <div className="tru-card tru-card--featured h-full flex flex-col justify-between gap-6">
+            <div>
+              <div
+                className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-medium mb-4"
+                style={{ backgroundColor: 'rgba(11, 18, 32, 0.18)', color: '#FFFFFF' }}
+              >
+                <TruIcon name="calendar" size={14} />
+                <span>{tru_format_date(eventConfig.eventDate)} · {eventConfig.eventTime}</span>
+              </div>
+              <p className="text-sm text-[#EDF4FF] m-0">Sisa Saldo Kas Panitia Rajaban</p>
+              <div className="tru-num text-3xl sm:text-4xl font-semibold tracking-tight text-white mt-1">
+                {tru_format_idr(stats.sisaSaldo)}
+              </div>
+              <p className="text-xs sm:text-sm text-[#EDF4FF] mt-2 m-0 opacity-90">
+                {eventConfig.eventTitle}
+              </p>
+            </div>
+
+            <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 pt-4 border-t border-white/20">
+              <div>
+                <span className="block text-xs text-[#EDF4FF] opacity-85">Urunan Suhun</span>
+                <span className="tru-num text-sm sm:text-base font-semibold text-white">
+                  {tru_format_idr(stats.totalUrunanMasuk)}
+                </span>
+              </div>
+              <div>
+                <span className="block text-xs text-[#EDF4FF] opacity-85">Total Donatur</span>
+                <span className="tru-num text-sm sm:text-base font-semibold text-white">
+                  {tru_format_idr(stats.totalDonatur)}
+                </span>
+              </div>
+              <div className="col-span-2 sm:col-span-1">
+                <span className="block text-xs text-[#EDF4FF] opacity-85">Pengeluaran</span>
+                <span className="tru-num text-sm sm:text-base font-semibold text-white">
+                  {tru_format_idr(stats.totalPengeluaran)}
+                </span>
+              </div>
+            </div>
+
+            {/* Aksi Cepat */}
+            <div className="flex flex-wrap gap-2 pt-1">
+              <button
+                type="button"
+                onClick={onOpenAddSuhun}
+                className="inline-flex items-center gap-2 h-11 px-4 rounded-full text-sm font-medium border-0 cursor-pointer transition-transform active:scale-95"
+                style={{ backgroundColor: '#0B1220', color: '#FFFFFF' }}
+              >
+                <TruIcon name="plus" size={16} />
+                <span>Input Urunan Suhun</span>
+              </button>
+              <button
+                type="button"
+                onClick={onOpenAddDonatur}
+                className="inline-flex items-center gap-2 h-11 px-4 rounded-full text-sm font-medium border-0 cursor-pointer transition-transform active:scale-95"
+                style={{ backgroundColor: '#FFFFFF', color: '#0B1220' }}
+              >
+                <TruIcon name="heart" size={16} />
+                <span>Catat Donatur</span>
+              </button>
+              <button
+                type="button"
+                onClick={onOpenAddKas}
+                className="inline-flex items-center gap-2 h-11 px-4 rounded-full text-sm font-medium border-0 cursor-pointer transition-transform active:scale-95"
+                style={{ backgroundColor: 'rgba(255,255,255,0.2)', color: '#FFFFFF' }}
+              >
+                <TruIcon name="wallet" size={16} />
+                <span>Catat Belanja</span>
+              </button>
+              <button
+                type="button"
+                onClick={onCopyWaliLink}
+                className="inline-flex items-center gap-2 h-11 px-4 rounded-full text-sm font-medium border-0 cursor-pointer transition-transform active:scale-95"
+                style={{ backgroundColor: 'rgba(255,255,255,0.2)', color: '#FFFFFF' }}
+              >
+                <TruIcon name="users" size={16} />
+                <span>Salin Link Laporan Wali Santri</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        {/* Kolom Kanan Stacked (5 Kolom) */}
+        <div className="lg:col-span-5 flex flex-col gap-5">
+          {/* Kartu Progress Santri & Suhun */}
+          <div className="tru-card-tray">
+            <div className="tru-card">
+              <div className="flex items-center justify-between gap-2 mb-2">
+                <h2 className="tru-heading text-base font-semibold text-[#0B1220] m-0">
+                  Cakupan Santri &amp; Suhun
+                </h2>
+                <span className="tru-chip tru-chip--info tru-num">
+                  {stats.totalSantriTercatat} / {eventConfig.totalSantriTarget} Santri
+                </span>
+              </div>
+              <div className="w-full h-2.5 rounded-full bg-[#EEF2F8] overflow-hidden my-3">
+                <div
+                  className="h-full rounded-full transition-all duration-500"
+                  style={{ width: `${santriPct}%`, backgroundColor: 'var(--tru-primary)' }}
+                />
+              </div>
+              <div className="grid grid-cols-3 gap-2 text-center pt-1">
+                <div className="p-2 rounded-xl bg-[#EEF2F8]">
+                  <div className="tru-num text-lg font-semibold text-[#0B1220]">{suhunList.length}</div>
+                  <div className="text-[11px] text-[#5A6475]">Total Suhun</div>
+                </div>
+                <div className="p-2 rounded-xl bg-[#DFF5E4]">
+                  <div className="tru-num text-lg font-semibold text-[#176B39]">
+                    {stats.countLunas + stats.countLebih}
+                  </div>
+                  <div className="text-[11px] text-[#176B39]">Suhun Lunas</div>
+                </div>
+                <div className="p-2 rounded-xl bg-[#DCEBFD]">
+                  <div className="tru-num text-lg font-semibold text-[#1257E3]">
+                    {stats.totalPipitiMasuk}
+                  </div>
+                  <div className="text-[11px] text-[#1257E3]">Pipiti Siap</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {/* Kartu Pos Khusus Donatur Hadrohan & Deadline */}
+          <div className="tru-card-tray">
+            <div className="tru-card">
+              <div className="flex items-center justify-between gap-2 mb-1">
+                <h2 className="tru-heading text-base font-semibold text-[#0B1220] m-0">
+                  Dana Donatur &amp; Hadrohan
+                </h2>
+                <span className="tru-chip tru-chip--warning">
+                  Batas: {tru_format_date(eventConfig.donorDeadline)}
+                </span>
+              </div>
+              <p className="text-xs text-[#5A6475] m-0 mb-3">
+                Kiyai &amp; Qori tercakup udunan; hadrohan diadakan jika ada donatur khusus.
+              </p>
+              <div className="flex items-center justify-between p-3 rounded-xl bg-[#EEF2F8]">
+                <div>
+                  <span className="block text-xs text-[#5A6475]">Terkumpul Khusus Hadrohan</span>
+                  <span className="tru-num text-lg font-semibold text-[#0B1220]">
+                    {tru_format_idr(stats.danaHadrohan)}
+                  </span>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => onNavigate('donatur')}
+                  className="tru-btn-secondary h-9 px-3 text-xs"
+                >
+                  Lihat Donatur
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Bento Row 2: Status Pembayaran Wali Santri & Rincian Pengeluaran */}
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+        <div className="tru-card-tray">
+          <div className="tru-card h-full">
+            <div className="flex items-center justify-between mb-4">
+              <h3 className="tru-heading text-base font-semibold text-[#0B1220] m-0">
+                Status Urunan per Suhun
+              </h3>
+              <button
+                type="button"
+                onClick={() => onNavigate('suhun')}
+                className="text-xs font-medium text-[#1257E3] bg-transparent border-0 cursor-pointer"
+              >
+                Kelola Semua
+              </button>
+            </div>
+            <div className="space-y-2.5">
+              {[
+                { label: 'Lunas + Lebih (di atas 100rb)', count: stats.countLebih, tone: 'tru-chip--info' },
+                { label: 'Lunas Standar (100rb)', count: stats.countLunas, tone: 'tru-chip--success' },
+                { label: 'Keringanan / Sakadugana (Papadon)', count: stats.countKeringanan, tone: 'tru-chip--info' },
+                { label: 'Cicil / Sebagian', count: stats.countCicil, tone: 'tru-chip--warning' },
+                { label: 'Belum Setor', count: stats.countBelum, tone: 'tru-chip--error' }
+              ].map((row) => (
+                <div
+                  key={row.label}
+                  className="flex items-center justify-between py-2 px-3 rounded-xl bg-[#FCFCFE] border border-[#E2E8F0]"
+                >
+                  <span className="text-sm text-[#0B1220]">{row.label}</span>
+                  <span className={`tru-chip ${row.tone} tru-num`}>{row.count} Suhun</span>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+
+        <div className="tru-card-tray">
+          <div className="tru-card h-full">
+            <div className="flex items-center justify-between mb-4">
+              <h3 className="tru-heading text-base font-semibold text-[#0B1220] m-0">
+                Pengeluaran per Pos Panitia
+              </h3>
+              <button
+                type="button"
+                onClick={() => onNavigate('kas')}
+                className="text-xs font-medium text-[#1257E3] bg-transparent border-0 cursor-pointer"
+              >
+                Buku Kas
+              </button>
+            </div>
+            {pengeluaranPerPos.length === 0 ? (
+              <div className="p-6 text-center rounded-2xl bg-[#EEF2F8] text-sm text-[#5A6475]">
+                Belum ada pengeluaran tercatat. Klik &ldquo;Catat Belanja&rdquo; untuk mulai mencatat.
+              </div>
+            ) : (
+              <div className="space-y-3">
+                {pengeluaranPerPos.map(([cat, total]) => {
+                  const pct = stats.totalPengeluaran > 0
+                    ? Math.round((total / stats.totalPengeluaran) * 100)
+                    : 0;
+                  return (
+                    <div key={cat}>
+                      <div className="flex items-center justify-between text-sm mb-1">
+                        <span className="text-[#0B1220] font-medium tru-clip pr-2">{cat}</span>
+                        <span className="tru-num font-semibold text-[#0B1220] shrink-0">
+                          {tru_format_idr(total)} ({pct}%)
+                        </span>
+                      </div>
+                      <div className="w-full h-2 rounded-full bg-[#EEF2F8] overflow-hidden">
+                        <div
+                          className="h-full rounded-full"
+                          style={{ width: `${pct}%`, backgroundColor: 'var(--tru-primary)' }}
+                        />
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+          </div>
+        </div>
+      </div>
+
+      {/* Pengingat Papadon Musyawarah */}
+      <div className="p-4 rounded-2xl bg-[#DCEBFD]/60 border border-[#1257E3]/15 text-xs sm:text-sm text-[#0B1220]">
+        <strong>Catatan Musyawarah:</strong> {eventConfig.papadonNote}
+      </div>
+    </div>
+  );
+};
+/* /#T:J09 */
+
+
+/* #T:J10 */
+'use strict';
+
+const TruSuhunPage = ({ suhunList, eventConfig, onAdd, onEdit, onDelete }) => {
+  const [query, setQuery] = useState('');
+  const [filterStatus, setFilterStatus] = useState('semua');
+
+  const filtered = useMemo(() => {
+    const q = query.toLowerCase().trim();
+    return suhunList.filter((item) => {
+      const st = tru_compute_suhun_status(item, eventConfig.targetPerSuhun);
+      if (filterStatus !== 'semua' && st.code !== filterStatus) return false;
+      if (!q) return true;
+      const hay = `${item.nama_wali} ${item.daftar_santri} ${item.kampung} ${item.perantara_setor}`.toLowerCase();
+      return hay.includes(q);
+    });
+  }, [suhunList, query, filterStatus, eventConfig]);
+
+  const totals = useMemo(() => {
+    let masuk = 0;
+    let kurang = 0;
+    let lebih = 0;
+    let pipiti = 0;
+    let santri = 0;
+
+    filtered.forEach((item) => {
+      const st = tru_compute_suhun_status(item, eventConfig.targetPerSuhun);
+      masuk += Number(item.nominal_dibayar) || 0;
+      kurang += st.sisa;
+      lebih += st.lebih;
+      if (item.status_pipiti === 'Sudah') pipiti += Number(item.jumlah_pipiti) || 0;
+      santri += Number(item.jumlah_santri) || 1;
+    });
+
+    return { masuk, kurang, lebih, pipiti, santri };
+  }, [filtered, eventConfig]);
+
+  return (
+    <div className="space-y-5">
+      {/* Header & Tombol Tambah */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <h1 className="tru-heading text-xl sm:text-2xl font-semibold text-[#0B1220] m-0">
+            Data Urunan Wali Santri (Per Suhun)
+          </h1>
+          <p className="text-xs sm:text-sm text-[#5A6475] m-0 mt-0.5">
+            Target standar {tru_format_idr(eventConfig.targetPerSuhun)} + {eventConfig.targetPipitiPerSuhun} pipiti per suhun
+          </p>
+        </div>
+        <button type="button" onClick={onAdd} className="tru-btn-primary shrink-0">
+          <TruIcon name="plus" size={16} />
+          <span>Tambah Suhun</span>
+        </button>
+      </div>
+
+      {/* Filter & Pencarian */}
+      <div className="tru-card-tray">
+        <div className="tru-card space-y-3">
+          <div className="relative">
+            <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#5A6475]">
+              <TruIcon name="search" size={17} />
+            </span>
+            <input
+              type="search"
+              className="tru-field pl-10"
+              placeholder="Cari nama wali santri, nama anak, kampung, atau guru ngaji..."
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+            />
+          </div>
+
+          <div className="flex flex-wrap gap-1.5">
+            {[
+              { id: 'semua', label: `Semua (${suhunList.length})` },
+              { id: 'lunas', label: 'Lunas' },
+              { id: 'lunas_lebih', label: 'Lunas + Lebih' },
+              { id: 'keringanan', label: 'Keringanan' },
+              { id: 'cicil', label: 'Cicil' },
+              { id: 'belum', label: 'Belum Setor' }
+            ].map((tab) => (
+              <button
+                key={tab.id}
+                type="button"
+                onClick={() => setFilterStatus(tab.id)}
+                className="h-9 px-3.5 rounded-full text-xs font-medium border-0 cursor-pointer transition-colors"
+                style={{
+                  backgroundColor: filterStatus === tab.id ? 'var(--tru-tint)' : 'var(--tru-surface-tray)',
+                  color: filterStatus === tab.id ? 'var(--tru-primary)' : 'var(--tru-on-surface-variant)'
+                }}
+              >
+                {tab.label}
+              </button>
+            ))}
+          </div>
+        </div>
+      </div>
+
+      {/* Ringkasan Baris Terfilter */}
+      <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+        <div className="p-3.5 rounded-2xl bg-white border border-[#E2E8F0]">
+          <span className="block text-xs text-[#5A6475]">Urunan Terkumpul</span>
+          <span className="tru-num text-base font-semibold text-[#176B39]">{tru_format_idr(totals.masuk)}</span>
+        </div>
+        <div className="p-3.5 rounded-2xl bg-white border border-[#E2E8F0]">
+          <span className="block text-xs text-[#5A6475]">Kurang Bayar</span>
+          <span className="tru-num text-base font-semibold text-[#C5221F]">{tru_format_idr(totals.kurang)}</span>
+        </div>
+        <div className="p-3.5 rounded-2xl bg-white border border-[#E2E8F0]">
+          <span className="block text-xs text-[#5A6475]">Kelebihan Sukarela</span>
+          <span className="tru-num text-base font-semibold text-[#1257E3]">{tru_format_idr(totals.lebih)}</span>
+        </div>
+        <div className="p-3.5 rounded-2xl bg-white border border-[#E2E8F0]">
+          <span className="block text-xs text-[#5A6475]">Santri &amp; Pipiti Siap</span>
+          <span className="tru-num text-base font-semibold text-[#0B1220]">
+            {totals.santri} Santri · {totals.pipiti} Pipiti
+          </span>
+        </div>
+      </div>
+
+      {/* Daftar Kartu Suhun */}
+      {filtered.length === 0 ? (
+        <div className="tru-card-tray">
+          <div className="tru-card text-center py-10">
+            <p className="text-sm text-[#5A6475] m-0">
+              Belum ada data wali santri pada filter ini.
+            </p>
+          </div>
+        </div>
+      ) : (
+        <div className="space-y-3">
+          {filtered.map((item, idx) => {
+            const st = tru_compute_suhun_status(item, eventConfig.targetPerSuhun);
+            const chipClass = `tru-chip--${st.tone}`;
+            return (
+              <div key={item.id} className="tru-card-tray">
+                <div className="tru-card tru-card--interactive p-4 sm:p-5">
+                  <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
+                    <div className="min-w-0 space-y-1">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span className="tru-num text-xs font-medium px-2 py-0.5 rounded-md bg-[#EEF2F8] text-[#5A6475]">
+                          #{idx + 1}
+                        </span>
+                        <h3 className="tru-heading text-base font-semibold text-[#0B1220] m-0">
+                          {item.nama_wali}
+                        </h3>
+                        <span className={`tru-chip ${chipClass}`}>{st.label}</span>
+                      </div>
+
+                      <p className="text-xs sm:text-sm text-[#5A6475] m-0">
+                        Santri ({item.jumlah_santri || 1}): <strong className="font-medium text-[#0B1220]">{item.daftar_santri || '-'}</strong>
+                        {item.kampung ? ` · ${item.kampung}` : ''}
+                      </p>
+
+                      <div className="flex flex-wrap items-center gap-2 pt-1 text-xs text-[#5A6475]">
+                        <span className="px-2.5 py-1 rounded-full bg-[#EEF2F8]">
+                          Pipiti: <strong>{item.status_pipiti}</strong> ({item.jumlah_pipiti || 0})
+                        </span>
+                        <span className="px-2.5 py-1 rounded-full bg-[#EEF2F8]">
+                          Via: {item.perantara_setor}
+                        </span>
+                        {item.tanggal_setor && (
+                          <span className="tru-num">{tru_format_date(item.tanggal_setor)}</span>
+                        )}
+                      </div>
+
+                      {item.catatan && (
+                        <p className="text-xs italic text-[#5A6475] m-0 pt-1">
+                          Catatan: {item.catatan}
+                        </p>
+                      )}
+                    </div>
+
+                    <div className="flex sm:flex-col items-center sm:items-end justify-between gap-2 pt-2 sm:pt-0 border-t sm:border-t-0 border-[#E2E8F0] shrink-0">
+                      <div className="text-left sm:text-right">
+                        <div className="tru-num text-lg font-semibold text-[#0B1220]">
+                          {tru_format_idr(item.nominal_dibayar)}
+                        </div>
+                        {st.sisa > 0 && (
+                          <div className="tru-num text-xs text-[#C5221F]">
+                            Kurang {tru_format_idr(st.sisa)}
+                          </div>
+                        )}
+                        {st.lebih > 0 && (
+                          <div className="tru-num text-xs text-[#1257E3]">
+                            Lebih +{tru_format_idr(st.lebih)}
+                          </div>
+                        )}
+                      </div>
+
+                      <div className="flex items-center gap-1.5">
+                        <button
+                          type="button"
+                          onClick={() => onEdit(item)}
+                          className="w-9 h-9 rounded-full bg-[#EEF2F8] text-[#0B1220] flex items-center justify-center border-0 cursor-pointer hover:bg-[#DCEBFD]"
+                          title="Edit data suhun"
+                          aria-label={`Edit ${item.nama_wali}`}
+                        >
+                          <TruIcon name="edit" size={15} />
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => onDelete(item)}
+                          className="w-9 h-9 rounded-full bg-[#FDE7E5] text-[#C5221F] flex items-center justify-center border-0 cursor-pointer"
+                          title="Hapus data suhun"
+                          aria-label={`Hapus ${item.nama_wali}`}
+                        >
+                          <TruIcon name="trash" size={15} />
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      )}
+    </div>
+  );
+};
+/* /#T:J10 */
+
+
+/* #T:J11 */
+'use strict';
+
+const TruDonaturPage = ({ donaturList, eventConfig, onAdd, onEdit, onDelete }) => {
+  const [filterPos, setFilterPos] = useState('semua');
+
+  const filtered = useMemo(() => {
+    if (filterPos === 'semua') return donaturList;
+    return donaturList.filter((d) => d.peruntukan === filterPos);
+  }, [donaturList, filterPos]);
+
+  const summaryByPurpose = useMemo(() => {
+    const res = {};
+    TRU_DONATUR_PURPOSES.forEach((p) => { res[p] = 0; });
+    donaturList.forEach((d) => {
+      const k = res[d.peruntukan] !== undefined ? d.peruntukan : 'Umum / Bebas Panitia';
+      res[k] += Number(d.nominal) || 0;
+    });
+    return res;
+  }, [donaturList]);
+
+  const totalAll = donaturList.reduce((acc, d) => acc + (Number(d.nominal) || 0), 0);
+
+  return (
+    <div className="space-y-5">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <h1 className="tru-heading text-xl sm:text-2xl font-semibold text-[#0B1220] m-0">
+            Donatur &amp; Shodaqoh Sukarela
+          </h1>
+          <p className="text-xs sm:text-sm text-[#5A6475] m-0 mt-0.5">
+            Batas konfirmasi donatur: <strong>{tru_format_date(eventConfig.donorDeadline)}</strong> (Kiyai, Qori &amp; Hadrohan)
+          </p>
+        </div>
+        <button type="button" onClick={onAdd} className="tru-btn-primary shrink-0">
+          <TruIcon name="plus" size={16} />
+          <span>Tambah Donatur</span>
+        </button>
+      </div>
+
+      {/* Ringkasan Peruntukan */}
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+        {TRU_DONATUR_PURPOSES.map((purpose) => (
+          <div key={purpose} className="p-4 rounded-2xl bg-white border border-[#E2E8F0]">
+            <span className="block text-xs text-[#5A6475] tru-clip">{purpose}</span>
+            <span className="tru-num text-base sm:text-lg font-semibold text-[#0B1220] mt-1 block">
+              {tru_format_idr(summaryByPurpose[purpose] || 0)}
+            </span>
+          </div>
+        ))}
+      </div>
+
+      {/* Filter Tab */}
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div className="flex flex-wrap gap-1.5">
+          <button
+            type="button"
+            onClick={() => setFilterPos('semua')}
+            className="h-9 px-3.5 rounded-full text-xs font-medium border-0 cursor-pointer"
+            style={{
+              backgroundColor: filterPos === 'semua' ? 'var(--tru-tint)' : 'var(--tru-surface-tray)',
+              color: filterPos === 'semua' ? 'var(--tru-primary)' : 'var(--tru-on-surface-variant)'
+            }}
+          >
+            Semua ({donaturList.length})
+          </button>
+          {TRU_DONATUR_PURPOSES.map((p) => (
+            <button
+              key={p}
+              type="button"
+              onClick={() => setFilterPos(p)}
+              className="h-9 px-3.5 rounded-full text-xs font-medium border-0 cursor-pointer"
+              style={{
+                backgroundColor: filterPos === p ? 'var(--tru-tint)' : 'var(--tru-surface-tray)',
+                color: filterPos === p ? 'var(--tru-primary)' : 'var(--tru-on-surface-variant)'
+              }}
+            >
+              {p}
+            </button>
+          ))}
+        </div>
+        <div className="text-xs font-medium text-[#5A6475]">
+          Total Keseluruhan: <strong className="tru-num text-[#176B39]">{tru_format_idr(totalAll)}</strong>
+        </div>
+      </div>
+
+      {/* Daftar Donatur */}
+      {filtered.length === 0 ? (
+        <div className="tru-card-tray">
+          <div className="tru-card text-center py-10 text-sm text-[#5A6475]">
+            Belum ada data donatur tercatat pada kategori ini.
+          </div>
+        </div>
+      ) : (
+        <div className="space-y-3">
+          {filtered.map((item, idx) => (
+            <div key={item.id} className="tru-card-tray">
+              <div className="tru-card tru-card--interactive p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div className="space-y-1 min-w-0">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="tru-num text-xs font-medium px-2 py-0.5 rounded-md bg-[#EEF2F8] text-[#5A6475]">
+                      #{idx + 1}
+                    </span>
+                    <h3 className="tru-heading text-base font-semibold text-[#0B1220] m-0">
+                      {item.nama_donatur}
+                    </h3>
+                    <span className="tru-chip tru-chip--info">{item.peruntukan}</span>
+                  </div>
+                  <p className="text-xs text-[#5A6475] m-0">
+                    {tru_format_date(item.tanggal)} · Diterima via {item.perantara}
+                    {item.keterangan ? ` · "${item.keterangan}"` : ''}
+                  </p>
+                </div>
+
+                <div className="flex items-center justify-between sm:justify-end gap-3 pt-2 sm:pt-0 border-t sm:border-t-0 border-[#E2E8F0] shrink-0">
+                  <span className="tru-num text-lg font-semibold text-[#176B39]">
+                    {tru_format_idr(item.nominal)}
+                  </span>
+                  <div className="flex items-center gap-1.5">
+                    <button
+                      type="button"
+                      onClick={() => onEdit(item)}
+                      className="w-9 h-9 rounded-full bg-[#EEF2F8] text-[#0B1220] flex items-center justify-center border-0 cursor-pointer"
+                      aria-label={`Edit ${item.nama_donatur}`}
+                    >
+                      <TruIcon name="edit" size={15} />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => onDelete(item)}
+                      className="w-9 h-9 rounded-full bg-[#FDE7E5] text-[#C5221F] flex items-center justify-center border-0 cursor-pointer"
+                      aria-label={`Hapus ${item.nama_donatur}`}
+                    >
+                      <TruIcon name="trash" size={15} />
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+};
+/* /#T:J11 */
+
+
+/* #T:J12 */
+'use strict';
+
+const TruKasPage = ({
+  kasList,
+  totalUrunan,
+  totalDonatur,
+  onAdd,
+  onEdit,
+  onDelete,
+  onExportExcel,
+  onExportCsv
+}) => {
+  const [filterJenis, setFilterJenis] = useState('semua');
+
+  const computed = useMemo(() => {
+    const sorted = [...kasList].sort((a, b) =>
+      String(a.tanggal || '').localeCompare(String(b.tanggal || ''))
+    );
+
+    let runningSaldo = totalUrunan + totalDonatur;
+    const withSaldo = sorted.map((item) => {
+      const nom = Number(item.nominal) || 0;
+      runningSaldo += item.jenis === 'Pemasukan' ? nom : -nom;
+      return Object.assign({}, item, { saldo_berjalan: runningSaldo });
+    });
+
+    const reversed = withSaldo.reverse();
+    const list =
+      filterJenis === 'semua'
+        ? reversed
+        : reversed.filter((i) => i.jenis === filterJenis);
+
+    const kasMasuk = kasList
+      .filter((i) => i.jenis === 'Pemasukan')
+      .reduce((acc, i) => acc + (Number(i.nominal) || 0), 0);
+    const kasKeluar = kasList
+      .filter((i) => i.jenis === 'Pengeluaran')
+      .reduce((acc, i) => acc + (Number(i.nominal) || 0), 0);
+
+    return {
+      list,
+      kasMasuk,
+      kasKeluar,
+      saldoAkhir: totalUrunan + totalDonatur + kasMasuk - kasKeluar
+    };
+  }, [kasList, totalUrunan, totalDonatur, filterJenis]);
+
+  return (
+    <div className="space-y-5">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <h1 className="tru-heading text-xl sm:text-2xl font-semibold text-[#0B1220] m-0">
+            Buku Kas Pemasukan &amp; Pengeluaran
+          </h1>
+          <p className="text-xs sm:text-sm text-[#5A6475] m-0 mt-0.5">
+            Saldo awal otomatis menggabungkan dana urunan suhun &amp; donatur masuk
+          </p>
+        </div>
+        <div className="flex flex-wrap items-center gap-2 shrink-0">
+          <button type="button" onClick={onExportExcel} className="tru-btn-secondary">
+            <TruIcon name="download" size={16} />
+            <span>Unduh Excel</span>
+          </button>
+          <button type="button" onClick={onExportCsv} className="tru-btn-secondary">
+            <TruIcon name="download" size={16} />
+            <span>CSV</span>
+          </button>
+          <button type="button" onClick={onAdd} className="tru-btn-primary">
+            <TruIcon name="plus" size={16} />
+            <span>Catat Transaksi</span>
+          </button>
+        </div>
+      </div>
+
+      {/* Ringkasan Kas */}
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+        <div className="p-4 rounded-2xl bg-white border border-[#E2E8F0]">
+          <span className="block text-xs text-[#5A6475]">Total Dana Masuk (Urunan + Donatur + Lain)</span>
+          <span className="tru-num text-lg font-semibold text-[#176B39]">
+            {tru_format_idr(totalUrunan + totalDonatur + computed.kasMasuk)}
+          </span>
+        </div>
+        <div className="p-4 rounded-2xl bg-white border border-[#E2E8F0]">
+          <span className="block text-xs text-[#5A6475]">Total Pengeluaran Panitia</span>
+          <span className="tru-num text-lg font-semibold text-[#C5221F]">
+            {tru_format_idr(computed.kasKeluar)}
+          </span>
+        </div>
+        <div className="p-4 rounded-2xl bg-[#DCEBFD]/60 border border-[#1257E3]/20">
+          <span className="block text-xs text-[#1257E3] font-medium">Sisa Saldo Kas Saat Ini</span>
+          <span className="tru-num text-lg font-semibold text-[#0B1220]">
+            {tru_format_idr(computed.saldoAkhir)}
+          </span>
+        </div>
+      </div>
+
+      {/* Filter Jenis */}
+      <div className="flex gap-2">
+        {['semua', 'Pengeluaran', 'Pemasukan'].map((opt) => (
+          <button
+            key={opt}
+            type="button"
+            onClick={() => setFilterJenis(opt)}
+            className="h-9 px-4 rounded-full text-xs font-medium border-0 cursor-pointer capitalize"
+            style={{
+              backgroundColor: filterJenis === opt ? 'var(--tru-tint)' : 'var(--tru-surface-tray)',
+              color: filterJenis === opt ? 'var(--tru-primary)' : 'var(--tru-on-surface-variant)'
+            }}
+          >
+            {opt}
+          </button>
+        ))}
+      </div>
+
+      {/* Daftar Mutasi */}
+      {computed.list.length === 0 ? (
+        <div className="tru-card-tray">
+          <div className="tru-card text-center py-10 text-sm text-[#5A6475]">
+            Belum ada catatan mutasi kas panitia.
+          </div>
+        </div>
+      ) : (
+        <div className="space-y-3">
+          {computed.list.map((item) => {
+            const isKeluar = item.jenis === 'Pengeluaran';
+            return (
+              <div key={item.id} className="tru-card-tray">
+                <div className="tru-card tru-card--interactive p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                  <div className="space-y-1 min-w-0">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className={`tru-chip ${isKeluar ? 'tru-chip--error' : 'tru-chip--success'}`}>
+                        {item.jenis}
+                      </span>
+                      <span className="tru-chip tru-chip--neutral">{item.kategori}</span>
+                      <span className="tru-num text-xs text-[#5A6475]">{tru_format_date(item.tanggal)}</span>
+                    </div>
+                    <h3 className="tru-heading text-base font-semibold text-[#0B1220] m-0">
+                      {item.uraian}
+                    </h3>
+                    {item.penanggung_jawab && (
+                      <p className="text-xs text-[#5A6475] m-0">
+                        PJ: {item.penanggung_jawab}
+                      </p>
+                    )}
+                  </div>
+
+                  <div className="flex items-center justify-between sm:justify-end gap-3 pt-2 sm:pt-0 border-t sm:border-t-0 border-[#E2E8F0] shrink-0">
+                    <div className="text-left sm:text-right">
+                      <div
+                        className="tru-num text-base sm:text-lg font-semibold"
+                        style={{ color: isKeluar ? '#C5221F' : '#176B39' }}
+                      >
+                        {isKeluar ? '-' : '+'} {tru_format_idr(item.nominal)}
+                      </div>
+                      <div className="tru-num text-[11px] text-[#5A6475]">
+                        Saldo: {tru_format_idr(item.saldo_berjalan)}
+                      </div>
+                    </div>
+
+                    <div className="flex items-center gap-1.5">
+                      <button
+                        type="button"
+                        onClick={() => onEdit(item)}
+                        className="w-9 h-9 rounded-full bg-[#EEF2F8] text-[#0B1220] flex items-center justify-center border-0 cursor-pointer"
+                        aria-label={`Edit ${item.uraian}`}
+                      >
+                        <TruIcon name="edit" size={15} />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => onDelete(item)}
+                        className="w-9 h-9 rounded-full bg-[#FDE7E5] text-[#C5221F] flex items-center justify-center border-0 cursor-pointer"
+                        aria-label={`Hapus ${item.uraian}`}
+                      >
+                        <TruIcon name="trash" size={15} />
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      )}
+    </div>
+  );
+};
+/* /#T:J12 */
+
+
+/* #T:J13 */
+'use strict';
+
+const TruSettingsPage = ({
+  eventConfig,
+  onSaveEventConfig,
+  onBackupNow,
+  onPullFromServer,
+  onCopyWaliLink,
+  onExportExcel,
+  onExportJson,
+  onExportCsv,
+  onLoadSampleData,
+  showToast
+}) => {
+  const [institutionName, setInstitutionName] = useState(eventConfig.institutionName);
+  const [eventTitle, setEventTitle] = useState(eventConfig.eventTitle);
+  const [eventDate, setEventDate] = useState(eventConfig.eventDate);
+  const [donorDeadline, setDonorDeadline] = useState(eventConfig.donorDeadline);
+  const [totalSantriTarget, setTotalSantriTarget] = useState(eventConfig.totalSantriTarget);
+  const [targetPerSuhun, setTargetPerSuhun] = useState(eventConfig.targetPerSuhun);
+  const [targetPipitiPerSuhun, setTargetPipitiPerSuhun] = useState(eventConfig.targetPipitiPerSuhun);
+
+  const [apiUrl, setApiUrl] = useState(() => tru_get_api_url());
+  const [apiToken, setApiToken] = useState(() => tru_get_api_token());
+  const [backupFreq, setBackupFreq] = useState(() => tru_get_backup_frequency());
+  const [lastBackup, setLastBackup] = useState(() => tru_get_last_backup());
+  const [busyBackup, setBusyBackup] = useState(false);
+
+  const handleSaveConfig = (e) => {
+    e.preventDefault();
+    const updated = Object.assign({}, eventConfig, {
+      institutionName: tru_sanitize_text(institutionName) || TRU_DEFAULT_EVENT_CONFIG.institutionName,
+      eventTitle: tru_sanitize_text(eventTitle) || TRU_DEFAULT_EVENT_CONFIG.eventTitle,
+      eventDate: eventDate || '2026-12-19',
+      donorDeadline: donorDeadline || '2026-12-12',
+      totalSantriTarget: Math.max(1, parseInt(totalSantriTarget, 10) || 56),
+      targetPerSuhun: tru_parse_number(targetPerSuhun) || 100000,
+      targetPipitiPerSuhun: Math.max(0, parseInt(targetPipitiPerSuhun, 10) || 10)
+    });
+    onSaveEventConfig(updated);
+    showToast('Pengaturan acara & target urunan berhasil disimpan.');
+  };
+
+  const handleSaveSync = (e) => {
+    e.preventDefault();
+    const cleanUrl = apiUrl.trim();
+    if (cleanUrl && !tru_is_valid_script_url(cleanUrl)) {
+      showToast('Format URL harus https://script.google.com/macros/s/.../exec', 'error');
+      return;
+    }
+    localStorage.setItem(TRU_LS_API_URL, cleanUrl);
+    localStorage.setItem(TRU_LS_API_TOKEN, apiToken.trim());
+    tru_set_backup_frequency(backupFreq);
+    showToast('Konfigurasi Google Sheets & jadwal backup tersimpan.');
+  };
+
+  const triggerBackup = async () => {
+    setBusyBackup(true);
+    try {
+      const res = await onBackupNow();
+      if (res && res.timestamp) setLastBackup(res.timestamp);
+      showToast('Backup penuh & sinkronisasi Google Sheets berhasil.');
+    } catch (err) {
+      showToast(err.message || 'Gagal melakukan backup.', 'error');
+    } finally {
+      setBusyBackup(false);
+    }
+  };
+
+  return (
+    <div className="space-y-6">
+      <div>
+        <h1 className="tru-heading text-xl sm:text-2xl font-semibold text-[#0B1220] m-0">
+          Pengaturan Acara, Sinkronisasi &amp; Cadangan Data
+        </h1>
+        <p className="text-xs sm:text-sm text-[#5A6475] m-0 mt-0.5">
+          Sesuaikan ketetapan musyawarah, endpoint Google Apps Script, dan jadwal backup otomatis
+        </p>
+      </div>
+
+      {/* Bagian 1: Ketetapan Acara & Target Urunan */}
+      <div className="tru-card-tray">
+        <form onSubmit={handleSaveConfig} className="tru-card space-y-4">
+          <h2 className="tru-heading text-base font-semibold text-[#0B1220] m-0">
+            1. Parameter Acara &amp; Target Iuran
+          </h2>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label className="block text-sm font-medium text-[#0B1220] mb-1">Nama Lembaga / Ponpes</label>
+              <input
+                type="text"
+                className="tru-field"
+                value={institutionName}
+                onChange={(e) => setInstitutionName(e.target.value)}
+              />
+            </div>
+            <div>
+              <label className="block text-sm font-medium text-[#0B1220] mb-1">Judul Peringatan</label>
+              <input
+                type="text"
+                className="tru-field"
+                value={eventTitle}
+                onChange={(e) => setEventTitle(e.target.value)}
+              />
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label className="block text-sm font-medium text-[#0B1220] mb-1">Tanggal Pelaksanaan Acara</label>
+              <input
+                type="date"
+                className="tru-field tru-num"
+                value={eventDate}
+                onChange={(e) => setEventDate(e.target.value)}
+              />
+            </div>
+            <div>
+              <label className="block text-sm font-medium text-[#0B1220] mb-1">Batas Akhir Donatur</label>
+              <input
+                type="date"
+                className="tru-field tru-num"
+                value={donorDeadline}
+                onChange={(e) => setDonorDeadline(e.target.value)}
+              />
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div>
+              <label className="block text-sm font-medium text-[#0B1220] mb-1">Target Urunan / Suhun (Rp)</label>
+              <input
+                type="number"
+                className="tru-field tru-num"
+                value={targetPerSuhun}
+                onChange={(e) => setTargetPerSuhun(e.target.value)}
+              />
+            </div>
+            <div>
+              <label className="block text-sm font-medium text-[#0B1220] mb-1">Target Pipiti / Suhun</label>
+              <input
+                type="number"
+                className="tru-field tru-num"
+                value={targetPipitiPerSuhun}
+                onChange={(e) => setTargetPipitiPerSuhun(e.target.value)}
+              />
+            </div>
+            <div>
+              <label className="block text-sm font-medium text-[#0B1220] mb-1">Total Santri Terdaftar</label>
+              <input
+                type="number"
+                className="tru-field tru-num"
+                value={totalSantriTarget}
+                onChange={(e) => setTotalSantriTarget(e.target.value)}
+              />
+            </div>
+          </div>
+
+          <div className="flex justify-end">
+            <button type="submit" className="tru-btn-primary">
+              <TruIcon name="check" size={16} />
+              <span>Simpan Ketetapan Acara</span>
+            </button>
+          </div>
+        </form>
+      </div>
+
+      {/* Bagian 2: Dual-Sync Google Sheets & Backup Scheduler */}
+      <div className="tru-card-tray">
+        <form onSubmit={handleSaveSync} className="tru-card space-y-4">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h2 className="tru-heading text-base font-semibold text-[#0B1220] m-0">
+              2. Koneksi Google Sheets &amp; Jadwal Backup
+            </h2>
+            <span className="text-xs text-[#5A6475]">
+              Backup Terakhir: <strong>{lastBackup ? tru_format_date(lastBackup) : 'Belum pernah'}</strong>
+            </span>
+          </div>
+
+          <div>
+            <label className="block text-sm font-medium text-[#0B1220] mb-1">
+              URL Google Apps Script Web App (/exec)
+            </label>
+            <input
+              type="url"
+              className="tru-field"
+              placeholder="https://script.google.com/macros/s/.../exec"
+              value={apiUrl}
+              onChange={(e) => setApiUrl(e.target.value)}
+            />
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label className="block text-sm font-medium text-[#0B1220] mb-1">
+                Token Rahasia Panitia (TRU_APP_SECRET)
+              </label>
+              <input
+                type="password"
+                className="tru-field"
+                placeholder="Token rahasia dari Code.gs"
+                value={apiToken}
+                onChange={(e) => setApiToken(e.target.value)}
+              />
+            </div>
+            <div>
+              <label className="block text-sm font-medium text-[#0B1220] mb-1">
+                Jadwal Backup Otomatis
+              </label>
+              <select
+                className="tru-field"
+                value={backupFreq}
+                onChange={(e) => setBackupFreq(e.target.value)}
+              >
+                <option value="daily">Harian (Setiap 24 Jam)</option>
+                <option value="weekly">Mingguan (Setiap 7 Hari)</option>
+                <option value="monthly">Bulanan (Setiap 30 Hari)</option>
+              </select>
+            </div>
+          </div>
+
+          <div className="flex flex-wrap items-center justify-between gap-2 pt-2">
+            <div className="flex flex-wrap gap-2">
+              <button
+                type="button"
+                disabled={busyBackup}
+                onClick={triggerBackup}
+                className="tru-btn-secondary"
+              >
+                <TruIcon name="sync" size={16} />
+                <span>{busyBackup ? 'Memproses...' : 'Backup Sekarang'}</span>
+              </button>
+              <button
+                type="button"
+                onClick={onPullFromServer}
+                className="tru-btn-secondary"
+              >
+                <TruIcon name="download" size={16} />
+                <span>Tarik Data dari Sheet</span>
+              </button>
+            </div>
+
+            <button type="submit" className="tru-btn-primary">
+              <TruIcon name="check" size={16} />
+              <span>Simpan Koneksi</span>
+            </button>
+          </div>
+        </form>
+      </div>
+
+      {/* Bagian 3: Ekspor Cadangan Darurat Offline & Data Simulasi */}
+      <div className="tru-card-tray">
+        <div className="tru-card space-y-3">
+          <h2 className="tru-heading text-base font-semibold text-[#0B1220] m-0">
+            3. Ekspor Laporan Lokal (Tanpa Internet)
+          </h2>
+          <p className="text-xs text-[#5A6475] m-0">
+            Unduh salinan lengkap data urunan, donatur, dan kas ke perangkat HP/laptop kapan saja.
+          </p>
+          <div className="flex flex-wrap gap-2 pt-1">
+            <button type="button" onClick={onCopyWaliLink} className="tru-btn-primary">
+              <TruIcon name="users" size={16} />
+              <span>Salin Link Laporan Wali Santri</span>
+            </button>
+            <button type="button" onClick={onExportExcel} className="tru-btn-primary">
+              <TruIcon name="download" size={16} />
+              <span>Unduh Excel (.xls)</span>
+            </button>
+            <button type="button" onClick={onExportCsv} className="tru-btn-secondary">
+              <TruIcon name="download" size={16} />
+              <span>Unduh CSV</span>
+            </button>
+            <button type="button" onClick={onExportJson} className="tru-btn-secondary">
+              <TruIcon name="download" size={16} />
+              <span>Snapshot JSON</span>
+            </button>
+            <button type="button" onClick={onLoadSampleData} className="tru-btn-secondary">
+              <TruIcon name="plus" size={16} />
+              <span>Isi Contoh Data Musyawarah</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+};
+/* /#T:J13 */
+
+
+/* #T:J19 */
+'use strict';
+
+/**
+ * Mengambil laporan publik dari Google Apps Script (mendukung JSON & fallback JSONP)
+ * @param {string} scriptUrl
+ * @returns {Promise<Object>}
+ */
+function tru_fetch_public_report(scriptUrl) {
+  return new Promise((resolve, reject) => {
+    const target = new URL(scriptUrl);
+    target.searchParams.set('action', 'publicReport');
+
+    fetch(target.toString(), { method: 'GET' })
+      .then((res) => {
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        return res.json();
+      })
+      .then((json) => {
+        if (json && json.status === 'success' && json.data) {
+          resolve(json.data);
+        } else {
+          reject(new Error((json && json.message) || 'Data laporan tidak valid'));
+        }
+      })
+      .catch(() => {
+        // Fallback JSONP jika browser memblokir redirect CORS Apps Script
+        const cbName = 'tru_cb_' + Date.now() + '_' + Math.floor(Math.random() * 10000);
+        const script = document.createElement('script');
+        target.searchParams.set('callback', cbName);
+
+        const timeout = setTimeout(() => {
+          delete window[cbName];
+          if (script.parentNode) script.parentNode.removeChild(script);
+          reject(new Error('Waktu koneksi ke server habis.'));
+        }, 12000);
+
+        window[cbName] = (payload) => {
+          clearTimeout(timeout);
+          delete window[cbName];
+          if (script.parentNode) script.parentNode.removeChild(script);
+          if (payload && payload.status === 'success' && payload.data) {
+            resolve(payload.data);
+          } else {
+            reject(new Error('Gagal memuat laporan publik.'));
+          }
+        };
+
+        script.src = target.toString();
+        script.onerror = () => {
+          clearTimeout(timeout);
+          delete window[cbName];
+          if (script.parentNode) script.parentNode.removeChild(script);
+          reject(new Error('Gagal menghubungi server Google Sheets.'));
+        };
+        document.body.appendChild(script);
+      });
+  });
+}
+
+const TruLaporanWaliPage = ({ eventConfig, localSuhun, localDonatur, localKas }) => {
+  const [loading, setLoading] = useState(true);
+  const [sourceInfo, setSourceInfo] = useState('');
+  const [errorNote, setErrorNote] = useState('');
+  const [reportData, setReportData] = useState({
+    rows: [],
+    totalMasuk: 0,
+    totalKeluar: 0,
+    saldoAkhir: 0
+  });
+
+  const loadReport = useCallback(async () => {
+    setLoading(true);
+    setErrorNote('');
+    const publicApi = tru_get_public_api_url();
+
+    if (publicApi && tru_is_online()) {
+      try {
+        const serverReport = await tru_fetch_public_report(publicApi);
+        const formattedRows = (serverReport.rows || []).map((r) => ({
+          nomor: r.nomor,
+          tanggal: r.tanggal && r.tanggal !== '-' ? tru_format_date(r.tanggal) : '-',
+          keterangan: r.keterangan,
+          pemasukan: Number(r.pemasukan) || 0,
+          pengeluaran: Number(r.pengeluaran) || 0,
+          saldo: Number(r.saldo) || 0
+        }));
+
+        setReportData({
+          rows: formattedRows,
+          totalMasuk: Number(serverReport.totalMasuk) || 0,
+          totalKeluar: Number(serverReport.totalKeluar) || 0,
+          saldoAkhir: Number(serverReport.saldoAkhir) || 0
+        });
+        setSourceInfo('Data langsung dari pembukuan panitia');
+        setLoading(false);
+        return;
+      } catch (err) {
+        setErrorNote('Menampilkan data cadangan perangkat karena koneksi server sedang sibuk.');
+      }
+    }
+
+    // Fallback ke data lokal perangkat (tetap disensor ***)
+    const localMasked = tru_build_masked_ledger_rows(localSuhun, localDonatur, localKas);
+    setReportData(localMasked);
+    setSourceInfo(
+      localMasked.rows.length > 0
+        ? 'Data cadangan perangkat lokal'
+        : 'Belum ada data transaksi yang dimuat'
+    );
+    setLoading(false);
+  }, [localSuhun, localDonatur, localKas]);
+
+  useEffect(() => {
+    loadReport();
+  }, [loadReport]);
+
+  return (
+    <div className="min-h-screen flex flex-col pb-12">
+      {/* Header Publik Minimalis Tanpa Menu Pengaturan */}
+      <header className="pt-3 pb-2 px-3 md:px-6">
+        <div
+          className="tru-container flex items-center justify-between gap-3 px-4 py-3 rounded-full border"
+          style={{
+            backgroundColor: 'rgba(255, 255, 255, 0.92)',
+            borderColor: 'var(--tru-hairline-strong)',
+            boxShadow: '0 10px 28px -16px var(--tru-shadow)'
+          }}
+        >
+          <div className="flex items-center gap-2.5 min-w-0">
+            <TruRingMark size={26} />
+            <div className="min-w-0">
+              <div className="flex items-center gap-1.5">
+                <span className="tru-heading font-semibold text-base text-[#0B1220] tru-clip">
+                  Laporan Keuangan Wali Santri
+                </span>
+              </div>
+              <p className="text-xs text-[#5A6475] tru-clip m-0">
+                {eventConfig.institutionName}
+              </p>
+            </div>
+          </div>
+
+          <button
+            type="button"
+            onClick={loadReport}
+            className="tru-btn-secondary h-9 px-3.5 text-xs shrink-0"
+            title="Muat ulang data terbaru"
+          >
+            <TruIcon name="sync" size={14} />
+            <span>Segarkan</span>
+          </button>
+        </div>
+      </header>
+
+      <main id="tru-main-content" className="tru-container flex-1 pt-4 space-y-5">
+        {/* Banner Informasi Acara & Ringkasan Saldo */}
+        <div className="tru-card-tray">
+          <div className="tru-card tru-card--featured space-y-4">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <span
+                className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium"
+                style={{ backgroundColor: 'rgba(11, 18, 32, 0.18)', color: '#FFFFFF' }}
+              >
+                <TruIcon name="calendar" size={13} />
+                <span>{tru_format_date(eventConfig.eventDate)} · {eventConfig.eventTime}</span>
+              </span>
+              <span className="text-xs text-[#EDF4FF] opacity-90">{sourceInfo}</span>
+            </div>
+
+            <div>
+              <h1 className="tru-heading text-lg sm:text-xl font-semibold text-white m-0">
+                {eventConfig.eventTitle}
+              </h1>
+              <p className="text-xs text-[#EDF4FF] m-0 mt-1 opacity-90">
+                Transparansi kas urunan &amp; donatur panitia (identitas penyetor disamarkan demi menjaga adab &amp; kenyamanan bersama).
+              </p>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-3 border-t border-white/20">
+              <div className="p-3 rounded-2xl" style={{ backgroundColor: 'rgba(255,255,255,0.12)' }}>
+                <span className="block text-xs text-[#EDF4FF] opacity-85">Total Pemasukan</span>
+                <span className="tru-num text-lg sm:text-xl font-semibold text-white">
+                  {tru_format_idr(reportData.totalMasuk)}
+                </span>
+              </div>
+              <div className="p-3 rounded-2xl" style={{ backgroundColor: 'rgba(255,255,255,0.12)' }}>
+                <span className="block text-xs text-[#EDF4FF] opacity-85">Total Pengeluaran</span>
+                <span className="tru-num text-lg sm:text-xl font-semibold text-white">
+                  {tru_format_idr(reportData.totalKeluar)}
+                </span>
+              </div>
+              <div className="p-3 rounded-2xl" style={{ backgroundColor: '#0B1220' }}>
+                <span className="block text-xs text-[#EDF4FF] opacity-85">Sisa Saldo Kas</span>
+                <span className="tru-num text-lg sm:text-xl font-semibold text-white">
+                  {tru_format_idr(reportData.saldoAkhir)}
+                </span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {errorNote && (
+          <div className="p-3 rounded-2xl bg-[#FEF3C7] text-[#92400E] text-xs font-medium">
+            {errorNote}
+          </div>
+        )}
+
+        {/* Tabel Laporan 6 Kolom Baku (Nomor, Tanggal, Keterangan, Pemasukan, Pengeluaran, Saldo) */}
+        <div className="tru-card-tray">
+          <div className="tru-card p-0 overflow-hidden">
+            <div className="px-4 py-3.5 border-b border-[#E2E8F0] flex items-center justify-between">
+              <h2 className="tru-heading text-base font-semibold text-[#0B1220] m-0">
+                Rincian Mutasi Kas Kegiatan
+              </h2>
+              <span className="tru-chip tru-chip--neutral tru-num">
+                {reportData.rows.length} Transaksi
+              </span>
+            </div>
+
+            {loading ? (
+              <div className="p-4 space-y-2.5">
+                <div className="tru-skeleton h-10 w-full" />
+                <div className="tru-skeleton h-10 w-full" />
+                <div className="tru-skeleton h-10 w-full" />
+              </div>
+            ) : reportData.rows.length === 0 ? (
+              <div className="p-8 text-center text-sm text-[#5A6475]">
+                Belum ada catatan pemasukan atau pengeluaran yang dipublikasikan.
+              </div>
+            ) : (
+              <div className="overflow-x-auto">
+                <table className="w-full border-collapse text-left text-xs sm:text-sm">
+                  <thead>
+                    <tr className="bg-[#EEF2F8] text-[#5A6475] border-b border-[#E2E8F0]">
+                      <th className="py-3 px-3 font-medium text-center w-12">Nomor</th>
+                      <th className="py-3 px-3 font-medium whitespace-nowrap">Tanggal</th>
+                      <th className="py-3 px-3 font-medium min-w-[200px]">Keterangan</th>
+                      <th className="py-3 px-3 font-medium text-right whitespace-nowrap">Pemasukan</th>
+                      <th className="py-3 px-3 font-medium text-right whitespace-nowrap">Pengeluaran</th>
+                      <th className="py-3 px-3 font-medium text-right whitespace-nowrap">Saldo</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-[#E2E8F0]">
+                    {reportData.rows.map((row) => (
+                      <tr key={row.nomor} className="hover:bg-[#F8FAFC]">
+                        <td className="py-3 px-3 text-center tru-num text-[#5A6475]">{row.nomor}</td>
+                        <td className="py-3 px-3 whitespace-nowrap tru-num text-[#5A6475]">{row.tanggal}</td>
+                        <td className="py-3 px-3 text-[#0B1220]">{row.keterangan}</td>
+                        <td className="py-3 px-3 text-right whitespace-nowrap tru-num font-medium text-[#176B39]">
+                          {row.pemasukan > 0 ? tru_format_idr(row.pemasukan) : '-'}
+                        </td>
+                        <td className="py-3 px-3 text-right whitespace-nowrap tru-num font-medium text-[#C5221F]">
+                          {row.pengeluaran > 0 ? tru_format_idr(row.pengeluaran) : '-'}
+                        </td>
+                        <td className="py-3 px-3 text-right whitespace-nowrap tru-num font-semibold text-[#0B1220]">
+                          {tru_format_idr(row.saldo)}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                  <tfoot>
+                    <tr className="bg-[#EEF2F8] font-semibold text-[#0B1220] border-t-2 border-[#1257E3]">
+                      <td colSpan="3" className="py-3 px-3 text-center">
+                        TOTAL KESELURUHAN
+                      </td>
+                      <td className="py-3 px-3 text-right whitespace-nowrap tru-num text-[#176B39]">
+                        {tru_format_idr(reportData.totalMasuk)}
+                      </td>
+                      <td className="py-3 px-3 text-right whitespace-nowrap tru-num text-[#C5221F]">
+                        {tru_format_idr(reportData.totalKeluar)}
+                      </td>
+                      <td className="py-3 px-3 text-right whitespace-nowrap tru-num text-[#1257E3]">
+                        {tru_format_idr(reportData.saldoAkhir)}
+                      </td>
+                    </tr>
+                  </tfoot>
+                </table>
+              </div>
+            )}
+          </div>
+        </div>
+      </main>
+
+      <footer className="tru-container mt-10 pt-5 border-t border-[#E2E8F0] text-center text-xs text-[#5A6475]">
+        <p className="m-0">
+          {TRU_APP_NAME} v{TRU_APP_VERSION} · {eventConfig.institutionName}
+        </p>
+        <p className="m-0 mt-1">
+          Dikembangkan oleh{' '}
+          <a href={TRU_DEV_URL} target="_blank" rel="noopener noreferrer" className="text-[#1257E3] underline">
+            {TRU_ORG_NAME}
+          </a>
+        </p>
+      </footer>
+    </div>
+  );
+};
+/* /#T:J19 */
+
+
+/* #T:J14 */
+'use strict';
+
+const { useState, useEffect, useCallback, useMemo } = React;
+
+const TruApp = () => {
+  const [isWaliView, setIsWaliView] = useState(() => tru_is_wali_report_route());
+  const [activeTab, setActiveTab] = useState('home');
+  const [loading, setLoading] = useState(true);
+  const [syncState, setSyncState] = useState(() => (tru_is_online() ? 'synced' : 'offline'));
+  const [pendingCount, setPendingCount] = useState(0);
+  const [toast, setToast] = useState(null);
+
+  const [eventConfig, setEventConfig] = useState(() => {
+    try {
+      const saved = JSON.parse(localStorage.getItem(TRU_LS_CONFIG) || 'null');
+      return saved ? Object.assign({}, TRU_DEFAULT_EVENT_CONFIG, saved) : TRU_DEFAULT_EVENT_CONFIG;
+    } catch (e) {
+      return TRU_DEFAULT_EVENT_CONFIG;
+    }
+  });
+
+  const [suhunList, setSuhunList] = useState([]);
+  const [donaturList, setDonaturList] = useState([]);
+  const [kasList, setKasList] = useState([]);
+
+  // Modal States
+  const [suhunModal, setSuhunModal] = useState({ open: false, data: null });
+  const [donaturModal, setDonaturModal] = useState({ open: false, data: null });
+  const [kasModal, setKasModal] = useState({ open: false, data: null });
+
+  const showToast = useCallback((msg, type = 'success') => {
+    setToast({ msg, type });
+  }, []);
+
+  useEffect(() => {
+    const onRouteChange = () => setIsWaliView(tru_is_wali_report_route());
+    window.addEventListener('hashchange', onRouteChange);
+    window.addEventListener('popstate', onRouteChange);
+    return () => {
+      window.removeEventListener('hashchange', onRouteChange);
+      window.removeEventListener('popstate', onRouteChange);
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!toast) return;
+    const timer = setTimeout(() => setToast(null), 3200);
+    return () => clearTimeout(timer);
+  }, [toast]);
+
+  const refreshLocalState = useCallback(async () => {
+    const [suhun, donatur, kas, pending] = await Promise.all([
+      tru_db_get_all('tru_suhun'),
+      tru_db_get_all('tru_donatur'),
+      tru_db_get_all('tru_kas'),
+      tru_get_pending_count()
+    ]);
+
+    suhun.sort((a, b) => String(b.updated_at || '').localeCompare(String(a.updated_at || '')));
+    donatur.sort((a, b) => String(b.tanggal || '').localeCompare(String(a.tanggal || '')));
+    kas.sort((a, b) => String(b.tanggal || '').localeCompare(String(a.tanggal || '')));
+
+    setSuhunList(suhun);
+    setDonaturList(donatur);
+    setKasList(kas);
+    setPendingCount(pending);
+  }, []);
+
+  // Inisialisasi IndexedDB, Sync Observer & Scheduled Backup Check
+  useEffect(() => {
+    let mounted = true;
+
+    const boot = async () => {
+      await tru_db_open();
+      if (!mounted) return;
+      await refreshLocalState();
+      setLoading(false);
+
+      if (tru_is_online() && tru_get_api_url()) {
+        tru_flush_outbox().then(() => {
+          if (mounted) refreshLocalState();
+        });
+        tru_check_scheduled_backup();
+      }
+    };
+
+    boot();
+
+    const unsubscribe = tru_on_sync_status(async (state, detail) => {
+      if (!mounted) return;
+      if (state === 'online') {
+        setSyncState('synced');
+      } else {
+        setSyncState(state);
+      }
+      if (detail && typeof detail.pending === 'number') {
+        setPendingCount(detail.pending);
+      } else {
+        const cnt = await tru_get_pending_count();
+        if (mounted) setPendingCount(cnt);
+      }
+      if (state === 'synced') {
+        refreshLocalState();
+      }
+    });
+
+    return () => {
+      mounted = false;
+      unsubscribe();
+    };
+  }, [refreshLocalState]);
+
+  // Simpan Ketetapan Acara
+  const handleSaveEventConfig = (updatedConfig) => {
+    setEventConfig(updatedConfig);
+    localStorage.setItem(TRU_LS_CONFIG, JSON.stringify(updatedConfig));
+  };
+
+  // CRUD Suhun (Local-First < 5ms + Outbox Non-Blocking)
+  const handleSaveSuhun = async (record) => {
+    setSuhunModal({ open: false, data: null });
+    await tru_db_put('tru_suhun', record);
+    await refreshLocalState();
+    showToast(`Data urunan ${record.nama_wali} tersimpan instan.`);
+    tru_enqueue_outbox('suhun', 'upsert', record).then(() => refreshLocalState());
+  };
+
+  const handleDeleteSuhun = async (record) => {
+    if (!window.confirm(`Hapus data urunan atas nama "${record.nama_wali}"?`)) return;
+    await tru_db_delete('tru_suhun', record.id);
+    await refreshLocalState();
+    showToast(`Data ${record.nama_wali} dihapus.`);
+    tru_enqueue_outbox('suhun', 'delete', { id: record.id }).then(() => refreshLocalState());
+  };
+
+  // CRUD Donatur
+  const handleSaveDonatur = async (record) => {
+    setDonaturModal({ open: false, data: null });
+    await tru_db_put('tru_donatur', record);
+    await refreshLocalState();
+    showToast(`Donatur ${record.nama_donatur} tercatat.`);
+    tru_enqueue_outbox('donatur', 'upsert', record).then(() => refreshLocalState());
+  };
+
+  const handleDeleteDonatur = async (record) => {
+    if (!window.confirm(`Hapus catatan donatur "${record.nama_donatur}"?`)) return;
+    await tru_db_delete('tru_donatur', record.id);
+    await refreshLocalState();
+    showToast('Catatan donatur dihapus.');
+    tru_enqueue_outbox('donatur', 'delete', { id: record.id }).then(() => refreshLocalState());
+  };
+
+  // CRUD Mutasi Kas
+  const handleSaveKas = async (record) => {
+    setKasModal({ open: false, data: null });
+    await tru_db_put('tru_kas', record);
+    await refreshLocalState();
+    showToast(`Transaksi ${record.jenis.toLowerCase()} tersimpan.`);
+    tru_enqueue_outbox('kas', 'upsert', record).then(() => refreshLocalState());
+  };
+
+  const handleDeleteKas = async (record) => {
+    if (!window.confirm(`Hapus transaksi "${record.uraian}"?`)) return;
+    await tru_db_delete('tru_kas', record.id);
+    await refreshLocalState();
+    showToast('Transaksi kas dihapus.');
+    tru_enqueue_outbox('kas', 'delete', { id: record.id }).then(() => refreshLocalState());
+  };
+
+  // Sinkronisasi Manual & Tarik Data Server
+  const handleManualSync = async () => {
+    if (!tru_get_api_url()) {
+      setActiveTab('settings');
+      showToast('Atur URL Google Apps Script terlebih dahulu di Pengaturan.', 'error');
+      return;
+    }
+    if (!tru_is_online()) {
+      showToast('Perangkat sedang offline. Data aman di antrean lokal.', 'error');
+      return;
+    }
+    const res = await tru_flush_outbox();
+    await refreshLocalState();
+    showToast(`Sinkronisasi selesai (${res.synced} terkirim).`);
+  };
+
+  const handlePullFromServer = async () => {
+    const url = tru_get_api_url();
+    if (!url) {
+      showToast('URL Google Apps Script belum diisi.', 'error');
+      return;
+    }
+    try {
+      const res = await tru_api_post(url, { action: 'pullAll' });
+      if (res && res.status === 'success' && res.data) {
+        if (Array.isArray(res.data.suhun)) await tru_db_replace_all('tru_suhun', res.data.suhun);
+        if (Array.isArray(res.data.donatur)) await tru_db_replace_all('tru_donatur', res.data.donatur);
+        if (Array.isArray(res.data.kas)) await tru_db_replace_all('tru_kas', res.data.kas);
+        await refreshLocalState();
+        showToast('Data terbaru berhasil ditarik dari Google Sheets.');
+      } else {
+        showToast((res && res.message) || 'Gagal menarik data.', 'error');
+      }
+    } catch (err) {
+      showToast(err.message || 'Gagal terhubung ke Google Sheets.', 'error');
+    }
+  };
+
+  // Ekspor Cadangan Darurat & Laporan Keuangan (Excel, CSV, JSON) — Updated Turn 11
+  const handleExportJson = async () => {
+    const snap = await tru_db_export_snapshot();
+    const blob = new Blob([JSON.stringify(snap, null, 2)], { type: 'application/json' });
+    const link = document.createElement('a');
+    link.href = URL.createObjectURL(blob);
+    link.download = `tru-urunan-rajaban-${new Date().toISOString().slice(0, 10)}.json`;
+    link.click();
+    showToast('Snapshot JSON berhasil diunduh.');
+  };
+
+  const handleExportExcel = () => {
+    tru_download_ledger_excel({
+      suhunList,
+      donaturList,
+      kasList,
+      eventConfig
+    });
+    showToast('File Excel (.xls) berhasil diunduh.');
+  };
+
+  const handleExportCsv = () => {
+    tru_download_ledger_csv({
+      suhunList,
+      donaturList,
+      kasList
+    });
+    showToast('File CSV (6 kolom kas) berhasil diunduh.');
+  };
+
+  const handleCopyWaliLink = async () => {
+    const shareUrl = tru_build_wali_share_url();
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        await navigator.clipboard.writeText(shareUrl);
+      } else {
+        const tempInput = document.createElement('input');
+        tempInput.value = shareUrl;
+        document.body.appendChild(tempInput);
+        tempInput.select();
+        document.execCommand('copy');
+        document.body.removeChild(tempInput);
+      }
+      showToast('Link Laporan Wali Santri berhasil disalin! Siap ditempel ke WhatsApp.');
+    } catch (e) {
+      window.prompt('Salin link laporan untuk wali santri berikut:', shareUrl);
+    }
+  };
+
+  // Isi Contoh Data Simulasi Musyawarah
+  const handleLoadSampleData = async () => {
+    if (suhunList.length > 0 && !window.confirm('Tambahkan contoh data musyawarah ke daftar saat ini?')) {
+      return;
+    }
+    const now = new Date().toISOString();
+    const today = now.slice(0, 10);
+
+    const sampleSuhun = [
+      {
+        id: tru_uuid(),
+        nama_wali: 'Bpk. H. Ahmad Fauzi',
+        daftar_santri: 'M. Rizki & Neng Salma',
+        jumlah_santri: 2,
+        kampung: 'Kp. Sindanghayu',
+        nominal_dibayar: 200000,
+        jumlah_pipiti: 20,
+        status_pipiti: 'Sudah',
+        perantara_setor: 'Langsung ke Bendahara',
+        is_keringanan: false,
+        tanggal_setor: today,
+        catatan: 'Setor lebih 200rb + 20 pipiti',
+        sync_status: 'pending',
+        updated_at: now
+      },
+      {
+        id: tru_uuid(),
+        nama_wali: 'Bpk. Ujang Suryana',
+        daftar_santri: 'Siti Aisyah',
+        jumlah_santri: 1,
+        kampung: 'Kp. Girang',
+        nominal_dibayar: 100000,
+        jumlah_pipiti: 10,
+        status_pipiti: 'Sudah',
+        perantara_setor: 'Titip via Guru Ngaos Barudak',
+        is_keringanan: false,
+        tanggal_setor: today,
+        catatan: 'Lunas standar musyawarah',
+        sync_status: 'pending',
+        updated_at: now
+      },
+      {
+        id: tru_uuid(),
+        nama_wali: 'Ibu Hj. Fatimah',
+        daftar_santri: 'M. Ilham',
+        jumlah_santri: 1,
+        kampung: 'Kp. Hilir',
+        nominal_dibayar: 50000,
+        jumlah_pipiti: 0,
+        status_pipiti: 'Tidak Numpeng',
+        perantara_setor: 'Titip via Guru Ngaos Barudak',
+        is_keringanan: true,
+        tanggal_setor: today,
+        catatan: 'Keringanan sakadugana sesuai papadon Jang Yayan',
+        sync_status: 'pending',
+        updated_at: now
+      }
+    ];
+
+    const sampleDonatur = [
+      {
+        id: tru_uuid(),
+        nama_donatur: 'Bpk. H. Ridwan (Muhsinin)',
+        peruntukan: 'Dana Tambahan Hadrohan',
+        nominal: 300000,
+        tanggal: today,
+        perantara: 'Langsung ke Bendahara',
+        keterangan: 'Niat ikhlas kanggo kasenian hadrohan santri',
+        sync_status: 'pending',
+        updated_at: now
+      }
+    ];
+
+    const sampleKas = [
+      {
+        id: tru_uuid(),
+        tanggal: today,
+        jenis: 'Pengeluaran',
+        kategori: 'Cetak Banner & Perlengkapan',
+        nominal: 85000,
+        uraian: "Spanduk Peringatan Isra Mi'raj Ponpes Raudhatut Thalibin",
+        penanggung_jawab: 'Panitia Publikasi',
+        sync_status: 'pending',
+        updated_at: now
+      }
+    ];
+
+    for (const s of sampleSuhun) {
+      await tru_db_put('tru_suhun', s);
+      tru_enqueue_outbox('suhun', 'upsert', s);
+    }
+    for (const d of sampleDonatur) {
+      await tru_db_put('tru_donatur', d);
+      tru_enqueue_outbox('donatur', 'upsert', d);
+    }
+    for (const k of sampleKas) {
+      await tru_db_put('tru_kas', k);
+      tru_enqueue_outbox('kas', 'upsert', k);
+    }
+
+    await refreshLocalState();
+    showToast('Contoh data hasil musyawarah berhasil dimuat.');
+  };
+
+  const totalUrunan = useMemo(
+    () => suhunList.reduce((acc, s) => acc + (Number(s.nominal_dibayar) || 0), 0),
+    [suhunList]
+  );
+  const totalDonatur = useMemo(
+    () => donaturList.reduce((acc, d) => acc + (Number(d.nominal) || 0), 0),
+    [donaturList]
+  );
+
+  if (isWaliView) {
+    return (
+      <TruLaporanWaliPage
+        eventConfig={eventConfig}
+        localSuhun={suhunList}
+        localDonatur={donaturList}
+        localKas={kasList}
+      />
+    );
+  }
+
+  return (
+    <div className="min-h-screen flex flex-col pb-24 lg:pb-10">
+      <TruHeader
+        activeTab={activeTab}
+        onSelectTab={setActiveTab}
+        syncState={syncState}
+        pendingCount={pendingCount}
+        onManualSync={handleManualSync}
+        eventConfig={eventConfig}
+      />
+
+      <main id="tru-main-content" className="tru-container flex-1 pt-4 sm:pt-6">
+        {loading ? (
+          <div className="space-y-4">
+            <div className="tru-skeleton h-48 w-full rounded-3xl" />
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div className="tru-skeleton h-40 rounded-3xl" />
+              <div className="tru-skeleton h-40 rounded-3xl" />
+            </div>
+          </div>
+        ) : (
+          <>
+            {activeTab === 'home' && (
+              <TruHomePage
+                suhunList={suhunList}
+                donaturList={donaturList}
+                kasList={kasList}
+                eventConfig={eventConfig}
+                onOpenAddSuhun={() => setSuhunModal({ open: true, data: null })}
+                onOpenAddDonatur={() => setDonaturModal({ open: true, data: null })}
+                onOpenAddKas={() => setKasModal({ open: true, data: null })}
+                onCopyWaliLink={handleCopyWaliLink}
+                onNavigate={setActiveTab}
+              />
+            )}
+
+            {activeTab === 'suhun' && (
+              <TruSuhunPage
+                suhunList={suhunList}
+                eventConfig={eventConfig}
+                onAdd={() => setSuhunModal({ open: true, data: null })}
+                onEdit={(item) => setSuhunModal({ open: true, data: item })}
+                onDelete={handleDeleteSuhun}
+              />
+            )}
+
+            {activeTab === 'donatur' && (
+              <TruDonaturPage
+                donaturList={donaturList}
+                eventConfig={eventConfig}
+                onAdd={() => setDonaturModal({ open: true, data: null })}
+                onEdit={(item) => setDonaturModal({ open: true, data: item })}
+                onDelete={handleDeleteDonatur}
+              />
+            )}
+
+            {activeTab === 'kas' && (
+              <TruKasPage
+                kasList={kasList}
+                totalUrunan={totalUrunan}
+                totalDonatur={totalDonatur}
+                onAdd={() => setKasModal({ open: true, data: null })}
+                onEdit={(item) => setKasModal({ open: true, data: item })}
+                onDelete={handleDeleteKas}
+                onExportExcel={handleExportExcel}
+                onExportCsv={handleExportCsv}
+              />
+            )}
+
+            {activeTab === 'settings' && (
+              <TruSettingsPage
+                eventConfig={eventConfig}
+                onSaveEventConfig={handleSaveEventConfig}
+                onBackupNow={() => tru_run_backup_now(true)}
+                onPullFromServer={handlePullFromServer}
+                onCopyWaliLink={handleCopyWaliLink}
+                onExportExcel={handleExportExcel}
+                onExportJson={handleExportJson}
+                onExportCsv={handleExportCsv}
+                onLoadSampleData={handleLoadSampleData}
+                showToast={showToast}
+              />
+            )}
+          </>
+        )}
+      </main>
+
+      <footer className="tru-container mt-12 pt-6 border-t border-[#E2E8F0] text-center text-xs text-[#5A6475]">
+        <p className="m-0">
+          {TRU_APP_NAME} v{TRU_APP_VERSION} · {eventConfig.institutionName}
+        </p>
+        <p className="m-0 mt-1">
+          Dikembangkan oleh <a href={TRU_DEV_URL} target="_blank" rel="noopener noreferrer" className="text-[#1257E3] underline">{TRU_ORG_NAME}</a> ({TRU_DEVELOPER})
+        </p>
+      </footer>
+
+      <TruBottomNav activeTab={activeTab} onSelectTab={setActiveTab} />
+
+      {/* Modals */}
+      <TruModalSuhun
+        isOpen={suhunModal.open}
+        initialData={suhunModal.data}
+        eventConfig={eventConfig}
+        onClose={() => setSuhunModal({ open: false, data: null })}
+        onSave={handleSaveSuhun}
+      />
+
+      <TruModalDonatur
+        isOpen={donaturModal.open}
+        initialData={donaturModal.data}
+        eventConfig={eventConfig}
+        onClose={() => setDonaturModal({ open: false, data: null })}
+        onSave={handleSaveDonatur}
+      />
+
+      <TruModalKas
+        isOpen={kasModal.open}
+        initialData={kasModal.data}
+        onClose={() => setKasModal({ open: false, data: null })}
+        onSave={handleSaveKas}
+      />
+
+      <TruToast toast={toast} onClose={() => setToast(null)} />
+    </div>
+  );
+};
+
+const rootEl = document.getElementById('root');
+if (rootEl) {
+  const root = ReactDOM.createRoot(rootEl);
+  root.render(<TruApp />);
+}
+/* /#T:J14 */
+
+  </script>
+</body>
+</html>
