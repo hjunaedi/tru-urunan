@@ -4453,13 +4453,13 @@ function tru_fetch_public_report(scriptUrl) {
 }
 
 /**
- * Menghitung sisa waktu mundur menuju tanggal pelaksanaan acara (15:30 waktu setempat)
+ * Menghitung sisa waktu mundur menuju tanggal pelaksanaan acara (00:00 WIB awal hari)
  * @param {string} eventDateStr
  * @returns {{ done: boolean, days: number, hours: number, minutes: number, seconds: number }}
  */
 function tru_compute_countdown(eventDateStr) {
   const dateKey = tru_normalize_date_key(eventDateStr) || '2026-12-19';
-  const targetMs = new Date(`${dateKey}T15:30:00`).getTime();
+  const targetMs = new Date(`${dateKey}T00:00:00+07:00`).getTime();
   if (isNaN(targetMs)) {
     return { done: true, days: 0, hours: 0, minutes: 0, seconds: 0 };
   }
@@ -4474,7 +4474,7 @@ function tru_compute_countdown(eventDateStr) {
   return { done: false, days, hours, minutes, seconds };
 }
 
-const TruLaporanWaliPage = ({ eventConfig, localSuhun, localDonatur, localKas }) => {
+function tru_format_date_full(dateStr) { if (!dateStr) return '-'; const key = tru_normalize_date_key(dateStr); const d = key && /^\d{4}-\d{2}-\d{2}$/.test(key) ? new Date(`${key}T00:00:00+07:00`) : new Date(dateStr); if (isNaN(d.getTime())) return String(dateStr); return d.toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' }); } const TruLaporanWaliPage = ({ eventConfig, localSuhun, localDonatur, localKas }) => {
   const [loading, setLoading] = useState(true);
   const [sourceInfo, setSourceInfo] = useState('');
   const [errorNote, setErrorNote] = useState('');
@@ -4504,7 +4504,7 @@ const TruLaporanWaliPage = ({ eventConfig, localSuhun, localDonatur, localKas })
         const serverReport = await tru_fetch_public_report(publicApi);
         const formattedRows = (serverReport.rows || []).map((r) => ({
           nomor: r.nomor,
-          tanggal: r.tanggal && r.tanggal !== '-' ? tru_format_date(r.tanggal) : '-',
+          tanggal: r.tanggal && r.tanggal !== '-' ? tru_format_date_full(r.tanggal) : '-',
           keterangan: r.keterangan,
           pemasukan: Number(r.pemasukan) || 0,
           pengeluaran: Number(r.pengeluaran) || 0,
@@ -4589,7 +4589,7 @@ const TruLaporanWaliPage = ({ eventConfig, localSuhun, localDonatur, localKas })
                 style={{ backgroundColor: 'rgba(11, 18, 32, 0.18)', color: '#FFFFFF' }}
               >
                 <TruIcon name="calendar" size={13} />
-                <span>{tru_format_date(eventConfig.eventDate)} · {eventConfig.eventTime}</span>
+                <span>{tru_format_date_full(eventConfig.eventDate)} · {eventConfig.eventTime}</span>
               </span>
               <span className="text-xs text-[#EDF4FF] opacity-90">{sourceInfo}</span>
             </div>
@@ -4599,7 +4599,7 @@ const TruLaporanWaliPage = ({ eventConfig, localSuhun, localDonatur, localKas })
                 {eventConfig.eventTitle}
               </h1>
               <p className="text-xs text-[#EDF4FF] m-0 mt-1 opacity-90">
-                Transparansi kas urunan &amp; donatur panitia (identitas penyetor disamarkan demi menjaga adab &amp; kenyamanan bersama).
+                Transparansi kas urunan (pemasukan &amp; pengeluaran)
               </p>
             </div>
 
