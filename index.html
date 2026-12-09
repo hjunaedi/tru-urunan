@@ -5,6 +5,19 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover"/>
   <meta name="theme-color" content="#1257E3"/>
   <meta name="description" content="Tru Urunan v1.0.0 — Pencatatan Keuangan Urunan Isra Mi'raj Ponpes Raudhatut Thalibin."/>
+  <link rel="canonical" href="https://urunan.pointru.com/"/>
+  <meta property="og:type" content="website"/>
+  <meta property="og:title" content="Tru Urunan — Kas &amp; Laporan Wali Santri Ponpes Raudhatut Thalibin"/>
+  <meta property="og:description" content="Transparansi catatan iuran, donatur, dan kas panitia Isra Mi'raj Ponpes Raudhatut Thalibin."/>
+  <meta property="og:url" content="https://urunan.pointru.com/"/>
+  <meta property="og:image" content="https://urunan.pointru.com/og-image.png"/>
+  <meta property="og:image:type" content="image/png"/>
+  <meta property="og:image:width" content="1200"/>
+  <meta property="og:image:height" content="630"/>
+  <meta name="twitter:card" content="summary_large_image"/>
+  <meta name="twitter:title" content="Tru Urunan — Kas &amp; Laporan Wali Santri Ponpes Raudhatut Thalibin"/>
+  <meta name="twitter:description" content="Transparansi catatan iuran, donatur, dan kas panitia Isra Mi'raj Ponpes Raudhatut Thalibin."/>
+  <meta name="twitter:image" content="https://urunan.pointru.com/og-image.png"/>
   <title>Tru Urunan v1.0.0 — Kas Urunan Isra Mi'raj Ponpes Raudhatut Thalibin</title>
   <link rel="preconnect" href="https://fonts.googleapis.com"/>
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
@@ -4756,8 +4769,6 @@ const TruLoginPage = ({ eventConfig, onLoginSuccess, onOpenPublicWaliReport }) =
   const [showPass, setShowPass] = useState(false);
   const [errorMsg, setErrorMsg] = useState('');
 
-  const authInfo = useMemo(() => tru_get_auth_record(), []);
-
   const handleSubmit = (e) => {
     e.preventDefault();
     setErrorMsg('');
@@ -4848,13 +4859,6 @@ const TruLoginPage = ({ eventConfig, onLoginSuccess, onOpenPublicWaliReport }) =
                 </button>
               </div>
             </div>
-
-            {authInfo.isDefault && (
-              <div className="p-3 rounded-xl bg-[#EEF2F8] text-xs text-[#5A6475] leading-relaxed">
-                Akun bawaan: username <strong className="text-[#0B1220]">admin</strong> &amp; password{' '}
-                <strong className="text-[#0B1220]">admin123</strong> (dapat diubah di menu Pengaturan).
-              </div>
-            )}
 
             <button type="submit" className="tru-btn-primary w-full">
               <TruIcon name="lock" size={16} />
