@@ -1,0 +1,23 @@
+{
+  "name": "Tru Urunan",
+  "slug": "tru-urunan",
+  "version": "1.0.0",
+  "author": "Tru Dev",
+  "organization": "Tru Creative ID",
+  "developerId": "trudev",
+  "url": "https://pointru.com",
+  "prefix": {
+    "css": "tru-",
+    "js": "tru_",
+    "constant": "TRU_"
+  },
+  "eventDefaults": {
+    "institution": "Ponpes Raudhotut Tholibin (رَوْضَةُالْطَّالِبِيْنْ)",
+    "eventName": "Peringatan Isra Mi'raj Nabi Muhammad SAW (10 Rajab 1448 H)",
+    "eventDate": "2026-12-19",
+    "donorDeadline": "2026-12-12",
+    "totalSantriTarget": 56,
+    "defaultContribution": 100000,
+    "defaultPipiti": 10
+  }
+}
