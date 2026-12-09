@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://tru-urunan.pages.dev/sitemap.xml
+Sitemap: https://urunan.pointru.com/sitemap.xml
