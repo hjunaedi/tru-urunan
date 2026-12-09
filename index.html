@@ -373,6 +373,7 @@ const TRU_DEV_URL = 'https://pointru.com';
 const TRU_LS_API_URL = 'tru_urunan_api_url';
 const TRU_LS_API_TOKEN = 'tru_urunan_api_token';
 const TRU_LS_CONFIG = 'tru_urunan_event_config';
+const TRU_DEFAULT_API_TOKEN = 'tru_rajaban_2026_rt';
 
 /**
  * Konfigurasi bawaan hasil musyawarah Ponpes Raudhatut Thalibin
@@ -449,15 +450,19 @@ function tru_is_valid_script_url(url) {
  */
 function tru_get_api_url() {
   const saved = localStorage.getItem(TRU_LS_API_URL) || '';
-  return tru_is_valid_script_url(saved) ? saved.trim() : '';
+  if (tru_is_valid_script_url(saved)) return saved.trim();
+  return typeof TRU_PUBLIC_SCRIPT_URL === 'string' && tru_is_valid_script_url(TRU_PUBLIC_SCRIPT_URL)
+    ? TRU_PUBLIC_SCRIPT_URL.trim()
+    : '';
 }
 
 /**
- * Mengambil token otorisasi dari localStorage
+ * Mengambil token otorisasi dari localStorage (atau fallback default panitia)
  * @returns {string}
  */
 function tru_get_api_token() {
-  return (localStorage.getItem(TRU_LS_API_TOKEN) || '').trim();
+  const saved = (localStorage.getItem(TRU_LS_API_TOKEN) || '').trim();
+  return saved || TRU_DEFAULT_API_TOKEN;
 }
 
 /**
@@ -587,6 +592,7 @@ async function tru_api_post(url, payload) {
 
   const response = await fetch(url, {
     method: 'POST',
+    redirect: 'follow',
     headers: {
       'Content-Type': 'text/plain;charset=utf-8'
     },
@@ -1183,7 +1189,12 @@ async function tru_flush_outbox() {
   } finally {
     tru_sync_busy = false;
     const remaining = await tru_get_pending_count();
-    tru_emit_sync_state(remaining === 0 ? 'synced' : 'error', { pending: remaining });
+    tru_emit_sync_state(remaining === 0 ? 'synced' : (failedCount > 0 ? 'error' : 'syncing'), { pending: remaining });
+    if (remaining > 0 && failedCount === 0) {
+      setTimeout(() => {
+        tru_flush_outbox();
+      }, 150);
+    }
   }
 
   return { synced: syncedCount, failed: failedCount };
@@ -4903,15 +4914,15 @@ const TruApp = () => {
 
     for (const s of sampleSuhun) {
       await tru_db_put('tru_suhun', s);
-      tru_enqueue_outbox('suhun', 'upsert', s);
+      await tru_enqueue_outbox('suhun', 'upsert', s);
     }
     for (const d of sampleDonatur) {
       await tru_db_put('tru_donatur', d);
-      tru_enqueue_outbox('donatur', 'upsert', d);
+      await tru_enqueue_outbox('donatur', 'upsert', d);
     }
     for (const k of sampleKas) {
       await tru_db_put('tru_kas', k);
-      tru_enqueue_outbox('kas', 'upsert', k);
+      await tru_enqueue_outbox('kas', 'upsert', k);
     }
 
     await refreshLocalState();
