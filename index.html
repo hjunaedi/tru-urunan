@@ -4197,16 +4197,47 @@ function tru_fetch_public_report(scriptUrl) {
   });
 }
 
+/**
+ * Menghitung sisa waktu mundur menuju tanggal pelaksanaan acara (15:30 waktu setempat)
+ * @param {string} eventDateStr
+ * @returns {{ done: boolean, days: number, hours: number, minutes: number, seconds: number }}
+ */
+function tru_compute_countdown(eventDateStr) {
+  const dateKey = tru_normalize_date_key(eventDateStr) || '2026-12-19';
+  const targetMs = new Date(`${dateKey}T15:30:00`).getTime();
+  if (isNaN(targetMs)) {
+    return { done: true, days: 0, hours: 0, minutes: 0, seconds: 0 };
+  }
+  const diff = targetMs - Date.now();
+  if (diff <= 0) {
+    return { done: true, days: 0, hours: 0, minutes: 0, seconds: 0 };
+  }
+  const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+  const hours = Math.floor((diff / (1000 * 60 * 60)) % 24);
+  const minutes = Math.floor((diff / (1000 * 60)) % 60);
+  const seconds = Math.floor((diff / 1000) % 60);
+  return { done: false, days, hours, minutes, seconds };
+}
+
 const TruLaporanWaliPage = ({ eventConfig, localSuhun, localDonatur, localKas }) => {
   const [loading, setLoading] = useState(true);
   const [sourceInfo, setSourceInfo] = useState('');
   const [errorNote, setErrorNote] = useState('');
+  const [countdown, setCountdown] = useState(() => tru_compute_countdown(eventConfig.eventDate));
   const [reportData, setReportData] = useState({
     rows: [],
     totalMasuk: 0,
     totalKeluar: 0,
     saldoAkhir: 0
   });
+
+  useEffect(() => {
+    setCountdown(tru_compute_countdown(eventConfig.eventDate));
+    const timer = setInterval(() => {
+      setCountdown(tru_compute_countdown(eventConfig.eventDate));
+    }, 1000);
+    return () => clearInterval(timer);
+  }, [eventConfig.eventDate]);
 
   const loadReport = useCallback(async () => {
     setLoading(true);
@@ -4314,6 +4345,41 @@ const TruLaporanWaliPage = ({ eventConfig, localSuhun, localDonatur, localKas })
               <p className="text-xs text-[#EDF4FF] m-0 mt-1 opacity-90">
                 Transparansi kas urunan &amp; donatur panitia (identitas penyetor disamarkan demi menjaga adab &amp; kenyamanan bersama).
               </p>
+            </div>
+
+            {/* Hitung Mundur Menuju Hari Pelaksanaan */}
+            <div
+              className="p-3 sm:p-3.5 rounded-2xl"
+              style={{ backgroundColor: 'rgba(11, 18, 32, 0.22)' }}
+            >
+              <div className="text-[11px] uppercase tracking-wider text-[#EDF4FF] opacity-85 mb-2 font-medium">
+                Waktu Mundur Menuju Acara
+              </div>
+              {countdown.done ? (
+                <div className="text-sm font-semibold text-white">
+                  Acara Sedang Berlangsung / Telah Dilaksanakan
+                </div>
+              ) : (
+                <div className="grid grid-cols-4 gap-2 text-center">
+                  {[
+                    { label: 'Hari', val: countdown.days },
+                    { label: 'Jam', val: countdown.hours },
+                    { label: 'Menit', val: countdown.minutes },
+                    { label: 'Detik', val: countdown.seconds }
+                  ].map((unit) => (
+                    <div
+                      key={unit.label}
+                      className="py-2 px-1 rounded-xl"
+                      style={{ backgroundColor: 'rgba(255,255,255,0.14)' }}
+                    >
+                      <div className="tru-num text-lg sm:text-2xl font-semibold text-white leading-tight">
+                        {String(unit.val).padStart(2, '0')}
+                      </div>
+                      <div className="text-[11px] text-[#EDF4FF] opacity-85">{unit.label}</div>
+                    </div>
+                  ))}
+                </div>
+              )}
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-3 border-t border-white/20">
