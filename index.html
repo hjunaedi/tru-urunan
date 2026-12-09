@@ -490,6 +490,31 @@ function tru_parse_number(raw) {
 }
 
 /**
+ * Format angka input secara langsung dengan pemisah ribuan titik (contoh: 100.000)
+ * @param {string|number} raw
+ * @returns {string}
+ */
+function tru_format_input_idr(raw) {
+  const digits = String(raw === null || raw === undefined ? '' : raw).replace(/[^0-9]/g, '');
+  if (!digits) return '';
+  const num = parseInt(digits, 10);
+  if (isNaN(num)) return '';
+  return num.toLocaleString('id-ID');
+}
+
+/**
+ * Mengembalikan tanggal lokal hari ini dalam format YYYY-MM-DD
+ * @returns {string}
+ */
+function tru_today_iso() {
+  const now = new Date();
+  const y = now.getFullYear();
+  const m = String(now.getMonth() + 1).padStart(2, '0');
+  const d = String(now.getDate()).padStart(2, '0');
+  return `${y}-${m}-${d}`;
+}
+
+/**
  * Format tanggal lokal Indonesia (contoh: 19 Des 2026)
  * @param {string} dateStr
  * @returns {string}
@@ -1093,6 +1118,11 @@ if (typeof window !== 'undefined') {
 async function tru_enqueue_outbox(entity, operation, payload) {
   const idempotencyKey = payload && payload.id ? String(payload.id) : tru_uuid();
   const queueId = `${entity}:${operation}:${idempotencyKey}`;
+
+  // Mitigasi: jika menghapus data yang masih antre upsert offline, batalkan upsert-nya
+  if (operation === 'delete') {
+    await tru_db_delete('tru_outbox', `${entity}:upsert:${idempotencyKey}`);
+  }
 
   const outboxRecord = {
     id: queueId,
@@ -2133,6 +2163,10 @@ const TruModalSuhun = ({ isOpen, initialData, eventConfig, onClose, onSave }) =>
   const [catatan, setCatatan] = useState('');
   const [errorMsg, setErrorMsg] = useState('');
 
+  const waliRef = React.useRef(null);
+  const nominalRef = React.useRef(null);
+  const tanggalRef = React.useRef(null);
+
   useEffect(() => {
     if (!isOpen) return;
     setErrorMsg('');
@@ -2141,7 +2175,7 @@ const TruModalSuhun = ({ isOpen, initialData, eventConfig, onClose, onSave }) =>
       setDaftarSantri(initialData.daftar_santri || '');
       setJumlahSantri(initialData.jumlah_santri || 1);
       setKampung(initialData.kampung || '');
-      setNominalDibayar(String(initialData.nominal_dibayar || 0));
+      setNominalDibayar(tru_format_input_idr(initialData.nominal_dibayar || 0));
       setJumlahPipiti(
         initialData.jumlah_pipiti !== undefined
           ? initialData.jumlah_pipiti
@@ -2150,30 +2184,46 @@ const TruModalSuhun = ({ isOpen, initialData, eventConfig, onClose, onSave }) =>
       setStatusPipiti(initialData.status_pipiti || 'Belum');
       setPerantaraSetor(initialData.perantara_setor || 'Langsung ke Bendahara');
       setIsKeringanan(Boolean(initialData.is_keringanan));
-      setTanggalSetor(initialData.tanggal_setor || new Date().toISOString().slice(0, 10));
+      setTanggalSetor(tru_normalize_date_key(initialData.tanggal_setor) || tru_today_iso());
       setCatatan(initialData.catatan || '');
     } else {
       setNamaWali('');
       setDaftarSantri('');
       setJumlahSantri(1);
       setKampung('');
-      setNominalDibayar(String(eventConfig.targetPerSuhun));
+      setNominalDibayar(tru_format_input_idr(eventConfig.targetPerSuhun));
       setJumlahPipiti(eventConfig.targetPipitiPerSuhun);
       setStatusPipiti('Belum');
       setPerantaraSetor('Langsung ke Bendahara');
       setIsKeringanan(false);
-      setTanggalSetor(new Date().toISOString().slice(0, 10));
+      setTanggalSetor(tru_today_iso());
       setCatatan('');
     }
   }, [isOpen, initialData, eventConfig]);
 
   if (!isOpen) return null;
 
+  const focusField = (ref, msg) => {
+    setErrorMsg(msg);
+    if (ref && ref.current) {
+      ref.current.focus();
+      ref.current.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+  };
+
   const handleSubmit = (e) => {
     e.preventDefault();
     const cleanWali = tru_sanitize_text(namaWali);
     if (!cleanWali) {
-      setErrorMsg('Nama Wali Santri / Kepala Suhun wajib diisi.');
+      focusField(waliRef, 'Nama Wali Santri / Kepala Suhun wajib diisi.');
+      return;
+    }
+    if (String(nominalDibayar || '').trim() === '') {
+      focusField(nominalRef, 'Nominal Urunan wajib diisi (isi 0 jika belum setor).');
+      return;
+    }
+    if (!tanggalSetor) {
+      focusField(tanggalRef, 'Tanggal Setor wajib diisi.');
       return;
     }
 
@@ -2188,7 +2238,7 @@ const TruModalSuhun = ({ isOpen, initialData, eventConfig, onClose, onSave }) =>
       status_pipiti: statusPipiti,
       perantara_setor: perantaraSetor,
       is_keringanan: Boolean(isKeringanan),
-      tanggal_setor: tanggalSetor || new Date().toISOString().slice(0, 10),
+      tanggal_setor: tanggalSetor || tru_today_iso(),
       catatan: tru_sanitize_text(catatan),
       sync_status: 'pending',
       updated_at: new Date().toISOString()
@@ -2198,7 +2248,7 @@ const TruModalSuhun = ({ isOpen, initialData, eventConfig, onClose, onSave }) =>
   };
 
   const applyPreset = (nominal, pipiti, pipitiStat) => {
-    setNominalDibayar(String(nominal));
+    setNominalDibayar(tru_format_input_idr(nominal));
     setJumlahPipiti(pipiti);
     setStatusPipiti(pipitiStat);
     setIsKeringanan(false);
@@ -2232,7 +2282,7 @@ const TruModalSuhun = ({ isOpen, initialData, eventConfig, onClose, onSave }) =>
           </button>
         </div>
 
-        <form onSubmit={handleSubmit} className="space-y-4 mt-4">
+        <form onSubmit={handleSubmit} noValidate className="space-y-4 mt-4">
           {errorMsg && (
             <div className="p-3 rounded-xl bg-[#FDE7E5] text-[#C5221F] text-sm font-medium">
               {errorMsg}
@@ -2277,12 +2327,12 @@ const TruModalSuhun = ({ isOpen, initialData, eventConfig, onClose, onSave }) =>
               Nama Wali Santri / Kepala Suhun *
             </label>
             <input
+              ref={waliRef}
               type="text"
               className="tru-field"
               placeholder="Contoh: Bpk. H. Ahmad Fauzi"
               value={namaWali}
               onChange={(e) => setNamaWali(e.target.value)}
-              required
             />
           </div>
 
@@ -2317,16 +2367,16 @@ const TruModalSuhun = ({ isOpen, initialData, eventConfig, onClose, onSave }) =>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
               <label className="block text-sm font-medium text-[#0B1220] mb-1">
-                Nominal Urunan Dibayar (Rp)
+                Nominal Urunan Dibayar (Rp) *
               </label>
               <input
-                type="number"
-                min="0"
-                step="1000"
+                ref={nominalRef}
+                type="text"
+                inputMode="numeric"
                 className="tru-field tru-num"
-                placeholder="100000"
+                placeholder="100.000"
                 value={nominalDibayar}
-                onChange={(e) => setNominalDibayar(e.target.value)}
+                onChange={(e) => setNominalDibayar(tru_format_input_idr(e.target.value))}
               />
             </div>
             <div>
@@ -2390,9 +2440,10 @@ const TruModalSuhun = ({ isOpen, initialData, eventConfig, onClose, onSave }) =>
             </div>
             <div>
               <label className="block text-sm font-medium text-[#0B1220] mb-1">
-                Tanggal Setor
+                Tanggal Setor *
               </label>
               <input
+                ref={tanggalRef}
                 type="date"
                 className="tru-field tru-num"
                 value={tanggalSetor}
@@ -2456,21 +2507,25 @@ const TruModalDonatur = ({ isOpen, initialData, eventConfig, onClose, onSave }) 
   const [keterangan, setKeterangan] = useState('');
   const [errorMsg, setErrorMsg] = useState('');
 
+  const donaturNameRef = React.useRef(null);
+  const donaturNominalRef = React.useRef(null);
+  const donaturTanggalRef = React.useRef(null);
+
   useEffect(() => {
     if (!isOpen) return;
     setErrorMsg('');
     if (initialData) {
       setNamaDonatur(initialData.nama_donatur || '');
       setPeruntukan(initialData.peruntukan || TRU_DONATUR_PURPOSES[0]);
-      setNominal(String(initialData.nominal || ''));
-      setTanggal(initialData.tanggal || new Date().toISOString().slice(0, 10));
+      setNominal(tru_format_input_idr(initialData.nominal || ''));
+      setTanggal(tru_normalize_date_key(initialData.tanggal) || tru_today_iso());
       setPerantara(initialData.perantara || 'Langsung ke Bendahara');
       setKeterangan(initialData.keterangan || '');
     } else {
       setNamaDonatur('');
       setPeruntukan(TRU_DONATUR_PURPOSES[0]);
       setNominal('');
-      setTanggal(new Date().toISOString().slice(0, 10));
+      setTanggal(tru_today_iso());
       setPerantara('Langsung ke Bendahara');
       setKeterangan('');
     }
@@ -2478,16 +2533,28 @@ const TruModalDonatur = ({ isOpen, initialData, eventConfig, onClose, onSave }) 
 
   if (!isOpen) return null;
 
+  const focusDonaturField = (ref, msg) => {
+    setErrorMsg(msg);
+    if (ref && ref.current) {
+      ref.current.focus();
+      ref.current.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+  };
+
   const handleSubmit = (e) => {
     e.preventDefault();
     const cleanName = tru_sanitize_text(namaDonatur);
     const nomValue = tru_parse_number(nominal);
     if (!cleanName) {
-      setErrorMsg('Nama donatur wajib diisi (boleh "Hamba Allah").');
+      focusDonaturField(donaturNameRef, 'Nama donatur wajib diisi (boleh "Hamba Allah").');
       return;
     }
     if (nomValue <= 0) {
-      setErrorMsg('Nominal donasi harus lebih dari Rp 0.');
+      focusDonaturField(donaturNominalRef, 'Nominal donasi wajib diisi lebih dari Rp 0.');
+      return;
+    }
+    if (!tanggal) {
+      focusDonaturField(donaturTanggalRef, 'Tanggal diterima wajib diisi.');
       return;
     }
 
@@ -2496,7 +2563,7 @@ const TruModalDonatur = ({ isOpen, initialData, eventConfig, onClose, onSave }) 
       nama_donatur: cleanName,
       peruntukan: peruntukan,
       nominal: nomValue,
-      tanggal: tanggal || new Date().toISOString().slice(0, 10),
+      tanggal: tanggal || tru_today_iso(),
       perantara: perantara,
       keterangan: tru_sanitize_text(keterangan),
       sync_status: 'pending',
@@ -2532,7 +2599,7 @@ const TruModalDonatur = ({ isOpen, initialData, eventConfig, onClose, onSave }) 
           </button>
         </div>
 
-        <form onSubmit={handleSubmit} className="space-y-4 mt-4">
+        <form onSubmit={handleSubmit} noValidate className="space-y-4 mt-4">
           {errorMsg && (
             <div className="p-3 rounded-xl bg-[#FDE7E5] text-[#C5221F] text-sm font-medium">
               {errorMsg}
@@ -2544,12 +2611,12 @@ const TruModalDonatur = ({ isOpen, initialData, eventConfig, onClose, onSave }) 
               Nama Donatur / Muhsinin *
             </label>
             <input
+              ref={donaturNameRef}
               type="text"
               className="tru-field"
               placeholder="Contoh: Bpk. H. Ridwan / Hamba Allah"
               value={namaDonatur}
               onChange={(e) => setNamaDonatur(e.target.value)}
-              required
             />
           </div>
 
@@ -2574,21 +2641,21 @@ const TruModalDonatur = ({ isOpen, initialData, eventConfig, onClose, onSave }) 
                 Nominal (Rp) *
               </label>
               <input
-                type="number"
-                min="1000"
-                step="1000"
+                ref={donaturNominalRef}
+                type="text"
+                inputMode="numeric"
                 className="tru-field tru-num"
-                placeholder="250000"
+                placeholder="250.000"
                 value={nominal}
-                onChange={(e) => setNominal(e.target.value)}
-                required
+                onChange={(e) => setNominal(tru_format_input_idr(e.target.value))}
               />
             </div>
             <div>
               <label className="block text-sm font-medium text-[#0B1220] mb-1">
-                Tanggal Diterima
+                Tanggal Diterima *
               </label>
               <input
+                ref={donaturTanggalRef}
                 type="date"
                 className="tru-field tru-num"
                 value={tanggal}
@@ -2649,18 +2716,23 @@ const TruModalKas = ({ isOpen, initialData, onClose, onSave }) => {
   const [penanggungJawab, setPenanggungJawab] = useState('');
   const [errorMsg, setErrorMsg] = useState('');
 
+  const kasTanggalRef = React.useRef(null);
+  const kasNominalRef = React.useRef(null);
+  const kasUraianRef = React.useRef(null);
+  const kasPjRef = React.useRef(null);
+
   useEffect(() => {
     if (!isOpen) return;
     setErrorMsg('');
     if (initialData) {
-      setTanggal(initialData.tanggal || new Date().toISOString().slice(0, 10));
+      setTanggal(tru_normalize_date_key(initialData.tanggal) || tru_today_iso());
       setJenis(initialData.jenis || 'Pengeluaran');
       setKategori(initialData.kategori || TRU_KAS_CATEGORIES[0]);
-      setNominal(String(initialData.nominal || ''));
+      setNominal(tru_format_input_idr(initialData.nominal || ''));
       setUraian(initialData.uraian || '');
       setPenanggungJawab(initialData.penanggung_jawab || '');
     } else {
-      setTanggal(new Date().toISOString().slice(0, 10));
+      setTanggal(tru_today_iso());
       setJenis('Pengeluaran');
       setKategori(TRU_KAS_CATEGORIES[0]);
       setNominal('');
@@ -2671,27 +2743,44 @@ const TruModalKas = ({ isOpen, initialData, onClose, onSave }) => {
 
   if (!isOpen) return null;
 
+  const focusKasField = (ref, msg) => {
+    setErrorMsg(msg);
+    if (ref && ref.current) {
+      ref.current.focus();
+      ref.current.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+  };
+
   const handleSubmit = (e) => {
     e.preventDefault();
     const nomValue = tru_parse_number(nominal);
     const cleanUraian = tru_sanitize_text(uraian);
-    if (!cleanUraian) {
-      setErrorMsg('Uraian keperluan / transaksi wajib diisi.');
+    const cleanPj = tru_sanitize_text(penanggungJawab);
+    if (!tanggal) {
+      focusKasField(kasTanggalRef, 'Tanggal transaksi wajib diisi.');
       return;
     }
     if (nomValue <= 0) {
-      setErrorMsg('Nominal transaksi harus lebih dari Rp 0.');
+      focusKasField(kasNominalRef, 'Nominal transaksi wajib diisi lebih dari Rp 0.');
+      return;
+    }
+    if (!cleanUraian) {
+      focusKasField(kasUraianRef, 'Uraian keperluan / transaksi wajib diisi.');
+      return;
+    }
+    if (!cleanPj) {
+      focusKasField(kasPjRef, 'Penanggung jawab / seksi wajib diisi.');
       return;
     }
 
     onSave({
       id: initialData && initialData.id ? initialData.id : tru_uuid(),
-      tanggal: tanggal || new Date().toISOString().slice(0, 10),
+      tanggal: tanggal || tru_today_iso(),
       jenis: jenis,
       kategori: kategori,
       nominal: nomValue,
       uraian: cleanUraian,
-      penanggung_jawab: tru_sanitize_text(penanggungJawab),
+      penanggung_jawab: cleanPj,
       sync_status: 'pending',
       updated_at: new Date().toISOString()
     });
@@ -2720,7 +2809,7 @@ const TruModalKas = ({ isOpen, initialData, onClose, onSave }) => {
           </button>
         </div>
 
-        <form onSubmit={handleSubmit} className="space-y-4 mt-4">
+        <form onSubmit={handleSubmit} noValidate className="space-y-4 mt-4">
           {errorMsg && (
             <div className="p-3 rounded-xl bg-[#FDE7E5] text-[#C5221F] text-sm font-medium">
               {errorMsg}
@@ -2748,9 +2837,10 @@ const TruModalKas = ({ isOpen, initialData, onClose, onSave }) => {
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
               <label className="block text-sm font-medium text-[#0B1220] mb-1">
-                Tanggal
+                Tanggal *
               </label>
               <input
+                ref={kasTanggalRef}
                 type="date"
                 className="tru-field tru-num"
                 value={tanggal}
@@ -2762,14 +2852,13 @@ const TruModalKas = ({ isOpen, initialData, onClose, onSave }) => {
                 Nominal (Rp) *
               </label>
               <input
-                type="number"
-                min="100"
-                step="100"
+                ref={kasNominalRef}
+                type="text"
+                inputMode="numeric"
                 className="tru-field tru-num"
-                placeholder="150000"
+                placeholder="150.000"
                 value={nominal}
-                onChange={(e) => setNominal(e.target.value)}
-                required
+                onChange={(e) => setNominal(tru_format_input_idr(e.target.value))}
               />
             </div>
           </div>
@@ -2794,20 +2883,21 @@ const TruModalKas = ({ isOpen, initialData, onClose, onSave }) => {
               Uraian Keperluan / Barang *
             </label>
             <input
+              ref={kasUraianRef}
               type="text"
               className="tru-field"
               placeholder="Contoh: Kadeudeuh Mubaligh / Cetak Spanduk Rajaban"
               value={uraian}
               onChange={(e) => setUraian(e.target.value)}
-              required
             />
           </div>
 
           <div>
             <label className="block text-sm font-medium text-[#0B1220] mb-1">
-              Penanggung Jawab / Seksi
+              Penanggung Jawab / Seksi *
             </label>
             <input
+              ref={kasPjRef}
               type="text"
               className="tru-field"
               placeholder="Contoh: Bendahara / Seksi Konsumsi"
@@ -3760,7 +3850,7 @@ const TruSettingsPage = ({
   const [eventDate, setEventDate] = useState(eventConfig.eventDate);
   const [donorDeadline, setDonorDeadline] = useState(eventConfig.donorDeadline);
   const [totalSantriTarget, setTotalSantriTarget] = useState(eventConfig.totalSantriTarget);
-  const [targetPerSuhun, setTargetPerSuhun] = useState(eventConfig.targetPerSuhun);
+  const [targetPerSuhun, setTargetPerSuhun] = useState(() => tru_format_input_idr(eventConfig.targetPerSuhun));
   const [targetPipitiPerSuhun, setTargetPipitiPerSuhun] = useState(eventConfig.targetPipitiPerSuhun);
 
   const [apiUrl, setApiUrl] = useState(() => tru_get_api_url());
@@ -3896,10 +3986,11 @@ const TruSettingsPage = ({
             <div>
               <label className="block text-sm font-medium text-[#0B1220] mb-1">Target Urunan / Suhun (Rp)</label>
               <input
-                type="number"
+                type="text"
+                inputMode="numeric"
                 className="tru-field tru-num"
                 value={targetPerSuhun}
-                onChange={(e) => setTargetPerSuhun(e.target.value)}
+                onChange={(e) => setTargetPerSuhun(tru_format_input_idr(e.target.value))}
               />
             </div>
             <div>
@@ -4756,8 +4847,8 @@ const TruApp = () => {
             } catch (e) {}
           }
           if (mounted) refreshLocalState();
+          tru_check_scheduled_backup();
         });
-        tru_check_scheduled_backup();
       }
     };
 
@@ -4787,6 +4878,18 @@ const TruApp = () => {
     };
   }, [refreshLocalState]);
 
+  // Peringatan jika user hendak menutup/refresh tab saat antrean sinkronisasi belum kosong
+  useEffect(() => {
+    const onBeforeUnload = (e) => {
+      if (pendingCount > 0) {
+        e.preventDefault();
+        e.returnValue = '';
+      }
+    };
+    window.addEventListener('beforeunload', onBeforeUnload);
+    return () => window.removeEventListener('beforeunload', onBeforeUnload);
+  }, [pendingCount]);
+
   // Simpan Ketetapan Acara
   const handleSaveEventConfig = (updatedConfig) => {
     setEventConfig(updatedConfig);
@@ -4806,8 +4909,8 @@ const TruApp = () => {
     if (!window.confirm(`Hapus data urunan atas nama "${record.nama_wali}"?`)) return;
     await tru_db_delete('tru_suhun', record.id);
     await refreshLocalState();
-    showToast(`Data ${record.nama_wali} dihapus.`);
-    tru_enqueue_outbox('suhun', 'delete', { id: record.id }).then(() => refreshLocalState());
+    showToast(`Menghapus ${record.nama_wali} & menyinkronkan ke Sheet...`);
+    tru_enqueue_outbox('suhun', 'delete', { id: record.id, updated_at: new Date().toISOString() }).then(() => refreshLocalState());
   };
 
   // CRUD Donatur
@@ -4823,8 +4926,8 @@ const TruApp = () => {
     if (!window.confirm(`Hapus catatan donatur "${record.nama_donatur}"?`)) return;
     await tru_db_delete('tru_donatur', record.id);
     await refreshLocalState();
-    showToast('Catatan donatur dihapus.');
-    tru_enqueue_outbox('donatur', 'delete', { id: record.id }).then(() => refreshLocalState());
+    showToast('Menghapus donatur & menyinkronkan ke Sheet...');
+    tru_enqueue_outbox('donatur', 'delete', { id: record.id, updated_at: new Date().toISOString() }).then(() => refreshLocalState());
   };
 
   // CRUD Mutasi Kas
@@ -4840,8 +4943,8 @@ const TruApp = () => {
     if (!window.confirm(`Hapus transaksi "${record.uraian}"?`)) return;
     await tru_db_delete('tru_kas', record.id);
     await refreshLocalState();
-    showToast('Transaksi kas dihapus.');
-    tru_enqueue_outbox('kas', 'delete', { id: record.id }).then(() => refreshLocalState());
+    showToast('Menghapus transaksi & menyinkronkan ke Sheet...');
+    tru_enqueue_outbox('kas', 'delete', { id: record.id, updated_at: new Date().toISOString() }).then(() => refreshLocalState());
   };
 
   const handlePullFromServer = async (silent = false) => {
