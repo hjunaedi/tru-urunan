@@ -510,6 +510,23 @@ function tru_format_date(dateStr) {
 }
 
 /**
+ * Menormalkan berbagai format tanggal (termasuk Date string Google Sheets) ke YYYY-MM-DD
+ * @param {string} dateStr
+ * @returns {string}
+ */
+function tru_normalize_date_key(dateStr) {
+  if (!dateStr) return '';
+  const raw = String(dateStr).trim();
+  if (/^\d{4}-\d{2}-\d{2}$/.test(raw)) return raw;
+  const d = new Date(raw);
+  if (isNaN(d.getTime())) return raw;
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, '0');
+  const day = String(d.getDate()).padStart(2, '0');
+  return `${y}-${m}-${day}`;
+}
+
+/**
  * Menghitung status pembayaran suhun sesuai aturan musyawarah & papadon
  * @param {Object} suhun
  * @param {number} targetPerSuhun
@@ -1388,7 +1405,7 @@ function tru_build_ledger_rows(suhunList, donaturList, kasList) {
   });
 
   // Urutkan kronologis dari tanggal terlama ke terbaru
-  rawEntries.sort((a, b) => String(a.tanggal).localeCompare(String(b.tanggal)));
+  rawEntries.sort((a, b) => tru_normalize_date_key(a.tanggal).localeCompare(tru_normalize_date_key(b.tanggal)));
 
   let runningSaldo = 0;
   let totalMasuk = 0;
@@ -1660,7 +1677,7 @@ function tru_build_masked_ledger_rows(suhunList, donaturList, kasList) {
     }
   });
 
-  rawEntries.sort((a, b) => String(a.tanggal).localeCompare(String(b.tanggal)));
+  rawEntries.sort((a, b) => tru_normalize_date_key(a.tanggal).localeCompare(tru_normalize_date_key(b.tanggal)));
 
   let runningSaldo = 0;
   let totalMasuk = 0;
@@ -4629,7 +4646,25 @@ const TruApp = () => {
       setLoading(false);
 
       if (tru_is_online() && tru_get_api_url()) {
-        tru_flush_outbox().then(() => {
+        tru_flush_outbox().then(async () => {
+          if (!mounted) return;
+          const remaining = await tru_get_pending_count();
+          if (remaining === 0) {
+            try {
+              const res = await tru_api_post(tru_get_api_url(), { action: 'pullAll' });
+              if (res && res.status === 'success' && res.data && mounted) {
+                if (Array.isArray(res.data.suhun)) {
+                  await tru_db_replace_all('tru_suhun', res.data.suhun.map((r) => Object.assign({}, r, { tanggal_setor: tru_normalize_date_key(r.tanggal_setor) })));
+                }
+                if (Array.isArray(res.data.donatur)) {
+                  await tru_db_replace_all('tru_donatur', res.data.donatur.map((r) => Object.assign({}, r, { tanggal: tru_normalize_date_key(r.tanggal) })));
+                }
+                if (Array.isArray(res.data.kas)) {
+                  await tru_db_replace_all('tru_kas', res.data.kas.map((r) => Object.assign({}, r, { tanggal: tru_normalize_date_key(r.tanggal) })));
+                }
+              }
+            } catch (e) {}
+          }
           if (mounted) refreshLocalState();
         });
         tru_check_scheduled_backup();
@@ -4719,6 +4754,34 @@ const TruApp = () => {
     tru_enqueue_outbox('kas', 'delete', { id: record.id }).then(() => refreshLocalState());
   };
 
+  const handlePullFromServer = async (silent = false) => {
+    const url = tru_get_api_url();
+    if (!url) {
+      if (!silent) showToast('URL Google Apps Script belum diisi.', 'error');
+      return;
+    }
+    try {
+      const res = await tru_api_post(url, { action: 'pullAll' });
+      if (res && res.status === 'success' && res.data) {
+        if (Array.isArray(res.data.suhun)) {
+          await tru_db_replace_all('tru_suhun', res.data.suhun.map((r) => Object.assign({}, r, { tanggal_setor: tru_normalize_date_key(r.tanggal_setor) })));
+        }
+        if (Array.isArray(res.data.donatur)) {
+          await tru_db_replace_all('tru_donatur', res.data.donatur.map((r) => Object.assign({}, r, { tanggal: tru_normalize_date_key(r.tanggal) })));
+        }
+        if (Array.isArray(res.data.kas)) {
+          await tru_db_replace_all('tru_kas', res.data.kas.map((r) => Object.assign({}, r, { tanggal: tru_normalize_date_key(r.tanggal) })));
+        }
+        await refreshLocalState();
+        if (!silent) showToast('Data terbaru berhasil ditarik dari Google Sheets.');
+      } else {
+        if (!silent) showToast((res && res.message) || 'Gagal menarik data.', 'error');
+      }
+    } catch (err) {
+      if (!silent) showToast(err.message || 'Gagal terhubung ke Google Sheets.', 'error');
+    }
+  };
+
   // Sinkronisasi Manual & Tarik Data Server
   const handleManualSync = async () => {
     if (!tru_get_api_url()) {
@@ -4731,29 +4794,13 @@ const TruApp = () => {
       return;
     }
     const res = await tru_flush_outbox();
-    await refreshLocalState();
-    showToast(`Sinkronisasi selesai (${res.synced} terkirim).`);
-  };
-
-  const handlePullFromServer = async () => {
-    const url = tru_get_api_url();
-    if (!url) {
-      showToast('URL Google Apps Script belum diisi.', 'error');
-      return;
-    }
-    try {
-      const res = await tru_api_post(url, { action: 'pullAll' });
-      if (res && res.status === 'success' && res.data) {
-        if (Array.isArray(res.data.suhun)) await tru_db_replace_all('tru_suhun', res.data.suhun);
-        if (Array.isArray(res.data.donatur)) await tru_db_replace_all('tru_donatur', res.data.donatur);
-        if (Array.isArray(res.data.kas)) await tru_db_replace_all('tru_kas', res.data.kas);
-        await refreshLocalState();
-        showToast('Data terbaru berhasil ditarik dari Google Sheets.');
-      } else {
-        showToast((res && res.message) || 'Gagal menarik data.', 'error');
-      }
-    } catch (err) {
-      showToast(err.message || 'Gagal terhubung ke Google Sheets.', 'error');
+    if (res.failed > 0) {
+      await refreshLocalState();
+      showToast(`Sinkronisasi gagal (${res.failed} antrean gagal). Periksa URL/Token di Pengaturan.`, 'error');
+    } else {
+      await handlePullFromServer(true);
+      await refreshLocalState();
+      showToast(`Sinkronisasi dua arah selesai (${res.synced} terkirim, data terbaru dimuat).`);
     }
   };
 
