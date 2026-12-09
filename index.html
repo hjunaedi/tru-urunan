@@ -1953,20 +1953,25 @@ const TruSyncBadge = ({ syncState, pendingCount, onSyncClick }) => {
     <button
       type="button"
       onClick={onSyncClick}
-      className={`tru-chip ${tone} cursor-pointer border-0 transition-transform active:scale-95`}
+      disabled={syncState === 'syncing'}
+      className={`tru-chip ${tone} cursor-pointer border-0 transition-transform active:scale-95 disabled:opacity-80`}
       title="Klik untuk menyinkronkan antrean ke Google Sheets"
     >
-      <span
-        className="w-2 h-2 rounded-full inline-block"
-        style={{
-          backgroundColor:
-            syncState === 'offline'
-              ? '#64748B'
-              : syncState === 'syncing' || pendingCount > 0
-              ? '#D97706'
-              : '#176B39'
-        }}
-      />
+      {syncState === 'syncing' ? (
+        <TruIcon name="sync" size={12} className="animate-spin" />
+      ) : (
+        <span
+          className="w-2 h-2 rounded-full inline-block"
+          style={{
+            backgroundColor:
+              syncState === 'offline'
+                ? '#64748B'
+                : pendingCount > 0
+                ? '#D97706'
+                : '#176B39'
+          }}
+        />
+      )}
       <span>{label}</span>
     </button>
   );
@@ -2272,6 +2277,7 @@ const TruModalSuhun = ({ isOpen, initialData, eventConfig, onClose, onSave }) =>
   const [tanggalSetor, setTanggalSetor] = useState('');
   const [catatan, setCatatan] = useState('');
   const [errorMsg, setErrorMsg] = useState('');
+  const [submitting, setSubmitting] = useState(false);
 
   const waliRef = React.useRef(null);
   const nominalRef = React.useRef(null);
@@ -2280,6 +2286,7 @@ const TruModalSuhun = ({ isOpen, initialData, eventConfig, onClose, onSave }) =>
   useEffect(() => {
     if (!isOpen) return;
     setErrorMsg('');
+    setSubmitting(false);
     if (initialData) {
       setNamaWali(initialData.nama_wali || '');
       setDaftarSantri(initialData.daftar_santri || '');
@@ -2354,7 +2361,10 @@ const TruModalSuhun = ({ isOpen, initialData, eventConfig, onClose, onSave }) =>
       updated_at: new Date().toISOString()
     };
 
-    onSave(record);
+    setSubmitting(true);
+    Promise.resolve(onSave(record)).finally(() => {
+      setSubmitting(false);
+    });
   };
 
   const applyPreset = (nominal, pipiti, pipitiStat) => {
@@ -2589,12 +2599,12 @@ const TruModalSuhun = ({ isOpen, initialData, eventConfig, onClose, onSave }) =>
           </div>
 
           <div className="flex items-center justify-end gap-2 pt-3 border-t border-[#E2E8F0]">
-            <button type="button" onClick={onClose} className="tru-btn-secondary">
+            <button type="button" onClick={onClose} disabled={submitting} className="tru-btn-secondary">
               Batal
             </button>
-            <button type="submit" className="tru-btn-primary">
-              <TruIcon name="check" size={16} />
-              <span>Simpan Instan</span>
+            <button type="submit" disabled={submitting} className="tru-btn-primary">
+              <TruIcon name={submitting ? 'sync' : 'check'} size={16} className={submitting ? 'animate-spin' : ''} />
+              <span>{submitting ? 'Menyimpan...' : 'Simpan Instan'}</span>
             </button>
           </div>
         </form>
@@ -2616,6 +2626,7 @@ const TruModalDonatur = ({ isOpen, initialData, eventConfig, onClose, onSave }) 
   const [perantara, setPerantara] = useState('Langsung ke Bendahara');
   const [keterangan, setKeterangan] = useState('');
   const [errorMsg, setErrorMsg] = useState('');
+  const [submitting, setSubmitting] = useState(false);
 
   const donaturNameRef = React.useRef(null);
   const donaturNominalRef = React.useRef(null);
@@ -2624,6 +2635,7 @@ const TruModalDonatur = ({ isOpen, initialData, eventConfig, onClose, onSave }) 
   useEffect(() => {
     if (!isOpen) return;
     setErrorMsg('');
+    setSubmitting(false);
     if (initialData) {
       setNamaDonatur(initialData.nama_donatur || '');
       setPeruntukan(initialData.peruntukan || TRU_DONATUR_PURPOSES[0]);
@@ -2668,17 +2680,20 @@ const TruModalDonatur = ({ isOpen, initialData, eventConfig, onClose, onSave }) 
       return;
     }
 
-    onSave({
-      id: initialData && initialData.id ? initialData.id : tru_uuid(),
-      nama_donatur: cleanName,
-      peruntukan: peruntukan,
-      nominal: nomValue,
-      tanggal: tanggal || tru_today_iso(),
-      perantara: perantara,
-      keterangan: tru_sanitize_text(keterangan),
-      sync_status: 'pending',
-      updated_at: new Date().toISOString()
-    });
+    setSubmitting(true);
+    Promise.resolve(
+      onSave({
+        id: initialData && initialData.id ? initialData.id : tru_uuid(),
+        nama_donatur: cleanName,
+        peruntukan: peruntukan,
+        nominal: nomValue,
+        tanggal: tanggal || tru_today_iso(),
+        perantara: perantara,
+        keterangan: tru_sanitize_text(keterangan),
+        sync_status: 'pending',
+        updated_at: new Date().toISOString()
+      })
+    ).finally(() => setSubmitting(false));
   };
 
   return (
@@ -2803,12 +2818,12 @@ const TruModalDonatur = ({ isOpen, initialData, eventConfig, onClose, onSave }) 
           </div>
 
           <div className="flex items-center justify-end gap-2 pt-3 border-t border-[#E2E8F0]">
-            <button type="button" onClick={onClose} className="tru-btn-secondary">
+            <button type="button" onClick={onClose} disabled={submitting} className="tru-btn-secondary">
               Batal
             </button>
-            <button type="submit" className="tru-btn-primary">
-              <TruIcon name="check" size={16} />
-              <span>Simpan Donatur</span>
+            <button type="submit" disabled={submitting} className="tru-btn-primary">
+              <TruIcon name={submitting ? 'sync' : 'check'} size={16} className={submitting ? 'animate-spin' : ''} />
+              <span>{submitting ? 'Menyimpan...' : 'Simpan Donatur'}</span>
             </button>
           </div>
         </form>
@@ -2825,6 +2840,7 @@ const TruModalKas = ({ isOpen, initialData, onClose, onSave }) => {
   const [uraian, setUraian] = useState('');
   const [penanggungJawab, setPenanggungJawab] = useState('');
   const [errorMsg, setErrorMsg] = useState('');
+  const [submitting, setSubmitting] = useState(false);
 
   const kasTanggalRef = React.useRef(null);
   const kasNominalRef = React.useRef(null);
@@ -2834,6 +2850,7 @@ const TruModalKas = ({ isOpen, initialData, onClose, onSave }) => {
   useEffect(() => {
     if (!isOpen) return;
     setErrorMsg('');
+    setSubmitting(false);
     if (initialData) {
       setTanggal(tru_normalize_date_key(initialData.tanggal) || tru_today_iso());
       setJenis(initialData.jenis || 'Pengeluaran');
@@ -2883,17 +2900,20 @@ const TruModalKas = ({ isOpen, initialData, onClose, onSave }) => {
       return;
     }
 
-    onSave({
-      id: initialData && initialData.id ? initialData.id : tru_uuid(),
-      tanggal: tanggal || tru_today_iso(),
-      jenis: jenis,
-      kategori: kategori,
-      nominal: nomValue,
-      uraian: cleanUraian,
-      penanggung_jawab: cleanPj,
-      sync_status: 'pending',
-      updated_at: new Date().toISOString()
-    });
+    setSubmitting(true);
+    Promise.resolve(
+      onSave({
+        id: initialData && initialData.id ? initialData.id : tru_uuid(),
+        tanggal: tanggal || tru_today_iso(),
+        jenis: jenis,
+        kategori: kategori,
+        nominal: nomValue,
+        uraian: cleanUraian,
+        penanggung_jawab: cleanPj,
+        sync_status: 'pending',
+        updated_at: new Date().toISOString()
+      })
+    ).finally(() => setSubmitting(false));
   };
 
   return (
@@ -3017,12 +3037,12 @@ const TruModalKas = ({ isOpen, initialData, onClose, onSave }) => {
           </div>
 
           <div className="flex items-center justify-end gap-2 pt-3 border-t border-[#E2E8F0]">
-            <button type="button" onClick={onClose} className="tru-btn-secondary">
+            <button type="button" onClick={onClose} disabled={submitting} className="tru-btn-secondary">
               Batal
             </button>
-            <button type="submit" className="tru-btn-primary">
-              <TruIcon name="check" size={16} />
-              <span>Simpan Transaksi</span>
+            <button type="submit" disabled={submitting} className="tru-btn-primary">
+              <TruIcon name={submitting ? 'sync' : 'check'} size={16} className={submitting ? 'animate-spin' : ''} />
+              <span>{submitting ? 'Menyimpan...' : 'Simpan Transaksi'}</span>
             </button>
           </div>
         </form>
@@ -3968,6 +3988,8 @@ const TruSettingsPage = ({
   const [backupFreq, setBackupFreq] = useState(() => tru_get_backup_frequency());
   const [lastBackup, setLastBackup] = useState(() => tru_get_last_backup());
   const [busyBackup, setBusyBackup] = useState(false);
+  const [busyPull, setBusyPull] = useState(false);
+  const [busySample, setBusySample] = useState(false);
 
   const [authUser, setAuthUser] = useState(() => tru_get_auth_record().username);
   const [currentPass, setCurrentPass] = useState('');
@@ -4029,6 +4051,24 @@ const TruSettingsPage = ({
       showToast(err.message || 'Gagal melakukan backup.', 'error');
     } finally {
       setBusyBackup(false);
+    }
+  };
+
+  const triggerPull = async () => {
+    setBusyPull(true);
+    try {
+      await onPullFromServer();
+    } finally {
+      setBusyPull(false);
+    }
+  };
+
+  const triggerSample = async () => {
+    setBusySample(true);
+    try {
+      await onLoadSampleData();
+    } finally {
+      setBusySample(false);
     }
   };
 
@@ -4194,16 +4234,17 @@ const TruSettingsPage = ({
                 onClick={triggerBackup}
                 className="tru-btn-secondary"
               >
-                <TruIcon name="sync" size={16} />
+                <TruIcon name="sync" size={16} className={busyBackup ? 'animate-spin' : ''} />
                 <span>{busyBackup ? 'Memproses...' : 'Backup Sekarang'}</span>
               </button>
               <button
                 type="button"
-                onClick={onPullFromServer}
+                disabled={busyPull}
+                onClick={triggerPull}
                 className="tru-btn-secondary"
               >
-                <TruIcon name="download" size={16} />
-                <span>Tarik Data dari Sheet</span>
+                <TruIcon name={busyPull ? 'sync' : 'download'} size={16} className={busyPull ? 'animate-spin' : ''} />
+                <span>{busyPull ? 'Menarik Data...' : 'Tarik Data dari Sheet'}</span>
               </button>
             </div>
 
@@ -4241,9 +4282,9 @@ const TruSettingsPage = ({
               <TruIcon name="download" size={16} />
               <span>Snapshot JSON</span>
             </button>
-            <button type="button" onClick={onLoadSampleData} className="tru-btn-secondary">
-              <TruIcon name="plus" size={16} />
-              <span>Isi Contoh Data Musyawarah</span>
+            <button type="button" disabled={busySample} onClick={triggerSample} className="tru-btn-secondary">
+              <TruIcon name={busySample ? 'sync' : 'plus'} size={16} className={busySample ? 'animate-spin' : ''} />
+              <span>{busySample ? 'Memuat Contoh...' : 'Isi Contoh Data Musyawarah'}</span>
             </button>
           </div>
         </div>
@@ -4515,11 +4556,12 @@ const TruLaporanWaliPage = ({ eventConfig, localSuhun, localDonatur, localKas })
           <button
             type="button"
             onClick={loadReport}
-            className="tru-btn-secondary h-9 px-3.5 text-xs shrink-0"
+            disabled={loading}
+            className="tru-btn-secondary h-9 px-3.5 text-xs shrink-0 disabled:opacity-60"
             title="Muat ulang data terbaru"
           >
-            <TruIcon name="sync" size={14} />
-            <span>Segarkan</span>
+            <TruIcon name="sync" size={14} className={loading ? 'animate-spin' : ''} />
+            <span>{loading ? 'Menyegarkan...' : 'Segarkan'}</span>
           </button>
         </div>
       </header>
@@ -5096,6 +5138,7 @@ const TruApp = () => {
       showToast('Perangkat sedang offline. Data aman di antrean lokal.', 'error');
       return;
     }
+    setSyncState('syncing');
     const res = await tru_flush_outbox();
     if (res.failed > 0) {
       await refreshLocalState();
@@ -5103,6 +5146,7 @@ const TruApp = () => {
     } else {
       await handlePullFromServer(true);
       await refreshLocalState();
+      setSyncState('synced');
       showToast(`Sinkronisasi dua arah selesai (${res.synced} terkirim, data terbaru dimuat).`);
     }
   };
