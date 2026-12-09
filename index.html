@@ -655,6 +655,146 @@ function tru_build_wali_share_url() {
   return shareUrl.toString();
 }
 /* /#T:J17 */
+
+/* #T:J20 */
+const TRU_LS_AUTH_CRED = 'tru_urunan_auth_cred';
+const TRU_LS_SESSION = 'tru_urunan_session';
+const TRU_DEFAULT_USER = 'admin';
+const TRU_DEFAULT_PASS = 'admin123';
+const TRU_SESSION_TTL_MS = 24 * 60 * 60 * 1000; // 24 Jam
+
+/**
+ * Hash sederhana ber-salt internal agar password tidak disimpan plain-text di storage
+ * @param {string} raw
+ * @returns {string}
+ */
+function tru_hash_credential(raw) {
+  const salted = 'tru_urunan_salt_2026::' + String(raw || '');
+  let h1 = 0xdeadbeef;
+  let h2 = 0x41c6ce57;
+  for (let i = 0; i < salted.length; i++) {
+    const ch = salted.charCodeAt(i);
+    h1 = Math.imul(h1 ^ ch, 2654435761);
+    h2 = Math.imul(h2 ^ ch, 1597334677);
+  }
+  h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909);
+  h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
+  return (4294967296 * (2097151 & h2) + (h1 >>> 0)).toString(36);
+}
+
+/**
+ * Mengambil konfigurasi akun panitia aktif (custom atau default admin/admin123)
+ * @returns {{ username: string, passHash: string, isDefault: boolean }}
+ */
+function tru_get_auth_record() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(TRU_LS_AUTH_CRED) || 'null');
+    if (saved && saved.username && saved.passHash) {
+      return {
+        username: String(saved.username),
+        passHash: String(saved.passHash),
+        isDefault: false
+      };
+    }
+  } catch (e) {}
+
+  return {
+    username: TRU_DEFAULT_USER,
+    passHash: tru_hash_credential(TRU_DEFAULT_PASS),
+    isDefault: true
+  };
+}
+
+/**
+ * Memverifikasi login panitia & membuat sesi aktif
+ * @param {string} usernameInput
+ * @param {string} passwordInput
+ * @returns {{ ok: boolean, message?: string, session?: Object }}
+ */
+function tru_login_panitia(usernameInput, passwordInput) {
+  const cleanUser = String(usernameInput || '').trim();
+  const cleanPass = String(passwordInput || '');
+  if (!cleanUser || !cleanPass) {
+    return { ok: false, message: 'Username dan password wajib diisi.' };
+  }
+
+  const record = tru_get_auth_record();
+  if (cleanUser !== record.username || tru_hash_credential(cleanPass) !== record.passHash) {
+    return { ok: false, message: 'Username atau password tidak sesuai.' };
+  }
+
+  const session = {
+    username: record.username,
+    logged_in_at: new Date().toISOString(),
+    expires_at: Date.now() + TRU_SESSION_TTL_MS
+  };
+  localStorage.setItem(TRU_LS_SESSION, JSON.stringify(session));
+  return { ok: true, session };
+}
+
+/**
+ * Mengubah username dan password panitia dari menu Pengaturan
+ * @param {string} currentPassword
+ * @param {string} newUsername
+ * @param {string} newPassword
+ * @returns {{ ok: boolean, message: string }}
+ */
+function tru_update_panitia_credentials(currentPassword, newUsername, newPassword) {
+  const record = tru_get_auth_record();
+  if (tru_hash_credential(String(currentPassword || '')) !== record.passHash) {
+    return { ok: false, message: 'Password saat ini salah.' };
+  }
+
+  const cleanNewUser = tru_sanitize_text(newUsername).replace(/\s+/g, '');
+  const cleanNewPass = String(newPassword || '');
+
+  if (cleanNewUser.length < 3) {
+    return { ok: false, message: 'Username baru minimal 3 karakter tanpa spasi.' };
+  }
+  if (cleanNewPass.length < 6) {
+    return { ok: false, message: 'Password baru minimal 6 karakter.' };
+  }
+
+  const updatedRecord = {
+    username: cleanNewUser,
+    passHash: tru_hash_credential(cleanNewPass),
+    updated_at: new Date().toISOString()
+  };
+  localStorage.setItem(TRU_LS_AUTH_CRED, JSON.stringify(updatedRecord));
+
+  // Perbarui sesi aktif agar panitia tidak ter-logout mendadak
+  const updatedSession = {
+    username: cleanNewUser,
+    logged_in_at: new Date().toISOString(),
+    expires_at: Date.now() + TRU_SESSION_TTL_MS
+  };
+  localStorage.setItem(TRU_LS_SESSION, JSON.stringify(updatedSession));
+
+  return { ok: true, message: 'Username dan password panitia berhasil diperbarui.' };
+}
+
+/**
+ * Mengecek sesi login panitia yang masih berlaku
+ * @returns {Object|null}
+ */
+function tru_get_active_session() {
+  try {
+    const sess = JSON.parse(localStorage.getItem(TRU_LS_SESSION) || 'null');
+    if (sess && sess.username && Number(sess.expires_at) > Date.now()) {
+      return sess;
+    }
+  } catch (e) {}
+  localStorage.removeItem(TRU_LS_SESSION);
+  return null;
+}
+
+/**
+ * Menghapus sesi login panitia (Logout)
+ */
+function tru_logout_panitia() {
+  localStorage.removeItem(TRU_LS_SESSION);
+}
+/* /#T:J20 */
 /* /#T:J01 */
 
 
@@ -1665,6 +1805,21 @@ const TruIcon = ({ name, size = 18, className = '' }) => {
           <line x1="3" y1="10" x2="21" y2="10" />
         </svg>
       );
+    case 'lock':
+      return (
+        <svg {...props}>
+          <rect x="3" y="11" width="18" height="11" rx="2" ry="2" />
+          <path d="M7 11V7a5 5 0 0110 0v4" />
+        </svg>
+      );
+    case 'logout':
+      return (
+        <svg {...props}>
+          <path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4" />
+          <polyline points="16 17 21 12 16 7" />
+          <line x1="21" y1="12" x2="9" y2="12" />
+        </svg>
+      );
     default:
       return (
         <svg {...props}>
@@ -1778,11 +1933,20 @@ const TRU_NAV_ITEMS = [
   { id: 'settings', label: 'Pengaturan', icon: 'settings' }
 ];
 
-const TruHeader = ({ activeTab, onSelectTab, syncState, pendingCount, onManualSync, eventConfig }) => {
+const TruHeader = ({
+  activeTab,
+  onSelectTab,
+  syncState,
+  pendingCount,
+  onManualSync,
+  onLogout,
+  sessionUser,
+  eventConfig
+}) => {
   return (
     <header className="sticky top-0 z-30 pt-2 pb-2 px-3 md:px-6">
       <div
-        className="tru-container flex items-center justify-between gap-2 px-4 py-2.5 rounded-full border"
+        className="tru-container flex items-center justify-between gap-2 px-3 sm:px-4 py-2.5 rounded-full border"
         style={{
           backgroundColor: 'rgba(255, 255, 255, 0.88)',
           backdropFilter: 'blur(16px)',
@@ -1791,18 +1955,18 @@ const TruHeader = ({ activeTab, onSelectTab, syncState, pendingCount, onManualSy
         }}
       >
         {/* Brand & Versi */}
-        <div className="flex items-center gap-2.5 min-w-0">
+        <div className="flex items-center gap-2 min-w-0">
           <TruRingMark size={26} />
           <div className="min-w-0">
             <div className="flex items-center gap-1.5">
-              <span className="tru-heading font-semibold text-base md:text-lg text-[#0B1220] tru-clip">
+              <span className="tru-heading font-semibold text-sm sm:text-base md:text-lg text-[#0B1220] tru-clip">
                 {TRU_APP_NAME}
               </span>
-              <span className="text-[11px] font-medium px-2 py-0.5 rounded-full bg-[#EEF2F8] text-[#5A6475]">
+              <span className="hidden sm:inline-block text-[11px] font-medium px-2 py-0.5 rounded-full bg-[#EEF2F8] text-[#5A6475]">
                 v{TRU_APP_VERSION}
               </span>
             </div>
-            <p className="hidden sm:block text-xs text-[#5A6475] tru-clip m-0">
+            <p className="hidden md:block text-xs text-[#5A6475] tru-clip m-0">
               {eventConfig.institutionName}
             </p>
           </div>
@@ -1817,7 +1981,7 @@ const TruHeader = ({ activeTab, onSelectTab, syncState, pendingCount, onManualSy
                 key={item.id}
                 type="button"
                 onClick={() => onSelectTab(item.id)}
-                className="inline-flex items-center gap-2 px-4 h-9 rounded-full text-sm font-medium border-0 cursor-pointer transition-all"
+                className="inline-flex items-center gap-2 px-3.5 h-9 rounded-full text-sm font-medium border-0 cursor-pointer transition-all"
                 style={{
                   backgroundColor: isActive ? '#FFFFFF' : 'transparent',
                   color: isActive ? '#0B1220' : '#5A6475',
@@ -1831,13 +1995,24 @@ const TruHeader = ({ activeTab, onSelectTab, syncState, pendingCount, onManualSy
           })}
         </nav>
 
-        {/* Sync Status Badge */}
-        <div className="flex items-center gap-2 shrink-0">
+        {/* Sync Status Badge & Tombol Keluar */}
+        <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
           <TruSyncBadge
             syncState={syncState}
             pendingCount={pendingCount}
             onSyncClick={onManualSync}
           />
+          <button
+            type="button"
+            onClick={onLogout}
+            className="inline-flex items-center gap-1.5 h-8 px-2.5 sm:px-3 rounded-full text-xs font-medium border-0 cursor-pointer transition-transform active:scale-95"
+            style={{ backgroundColor: '#FDE7E5', color: '#C5221F' }}
+            title={`Keluar dari akun (${sessionUser || 'admin'})`}
+            aria-label="Keluar dari panel panitia"
+          >
+            <TruIcon name="logout" size={14} />
+            <span className="hidden sm:inline">Keluar</span>
+          </button>
         </div>
       </div>
     </header>
@@ -3542,6 +3717,28 @@ const TruSettingsPage = ({
   const [lastBackup, setLastBackup] = useState(() => tru_get_last_backup());
   const [busyBackup, setBusyBackup] = useState(false);
 
+  const [authUser, setAuthUser] = useState(() => tru_get_auth_record().username);
+  const [currentPass, setCurrentPass] = useState('');
+  const [newPass, setNewPass] = useState('');
+  const [confirmPass, setConfirmPass] = useState('');
+
+  const handleUpdateAuth = (e) => {
+    e.preventDefault();
+    if (newPass !== confirmPass) {
+      showToast('Konfirmasi password baru tidak cocok.', 'error');
+      return;
+    }
+    const res = tru_update_panitia_credentials(currentPass, authUser, newPass);
+    if (!res.ok) {
+      showToast(res.message, 'error');
+      return;
+    }
+    setCurrentPass('');
+    setNewPass('');
+    setConfirmPass('');
+    showToast(res.message);
+  };
+
   const handleSaveConfig = (e) => {
     e.preventDefault();
     const updated = Object.assign({}, eventConfig, {
@@ -3797,6 +3994,90 @@ const TruSettingsPage = ({
             </button>
           </div>
         </div>
+      </div>
+
+      {/* Bagian 4: Pengaturan Username & Password Panitia */}
+      <div className="tru-card-tray">
+        <form onSubmit={handleUpdateAuth} className="tru-card space-y-4">
+          <div className="flex items-center gap-2">
+            <div className="w-8 h-8 rounded-xl bg-[#DCEBFD] text-[#1257E3] flex items-center justify-center">
+              <TruIcon name="lock" size={16} />
+            </div>
+            <div>
+              <h2 className="tru-heading text-base font-semibold text-[#0B1220] m-0">
+                4. Akun Login Panitia (Ubah Username &amp; Password)
+              </h2>
+              <p className="text-xs text-[#5A6475] m-0">
+                Melindungi halaman input data, buku kas, dan pengaturan dari akses non-panitia
+              </p>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label className="block text-sm font-medium text-[#0B1220] mb-1">
+                Username Panitia Baru
+              </label>
+              <input
+                type="text"
+                className="tru-field"
+                placeholder="Minimal 3 karakter"
+                value={authUser}
+                onChange={(e) => setAuthUser(e.target.value)}
+                required
+              />
+            </div>
+            <div>
+              <label className="block text-sm font-medium text-[#0B1220] mb-1">
+                Password Saat Ini *
+              </label>
+              <input
+                type="password"
+                className="tru-field"
+                placeholder="Masukkan password lama"
+                value={currentPass}
+                onChange={(e) => setCurrentPass(e.target.value)}
+                required
+              />
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label className="block text-sm font-medium text-[#0B1220] mb-1">
+                Password Baru *
+              </label>
+              <input
+                type="password"
+                className="tru-field"
+                placeholder="Minimal 6 karakter"
+                value={newPass}
+                onChange={(e) => setNewPass(e.target.value)}
+                required
+              />
+            </div>
+            <div>
+              <label className="block text-sm font-medium text-[#0B1220] mb-1">
+                Ulangi Password Baru *
+              </label>
+              <input
+                type="password"
+                className="tru-field"
+                placeholder="Ketik ulang password baru"
+                value={confirmPass}
+                onChange={(e) => setConfirmPass(e.target.value)}
+                required
+              />
+            </div>
+          </div>
+
+          <div className="flex justify-end">
+            <button type="submit" className="tru-btn-primary">
+              <TruIcon name="check" size={16} />
+              <span>Perbarui Akun Login</span>
+            </button>
+          </div>
+        </form>
       </div>
     </div>
   );
@@ -4105,12 +4386,164 @@ const TruLaporanWaliPage = ({ eventConfig, localSuhun, localDonatur, localKas })
 /* /#T:J19 */
 
 
+/* #T:J21 */
+'use strict';
+
+const TruLoginPage = ({ eventConfig, onLoginSuccess, onOpenPublicWaliReport }) => {
+  const [username, setUsername] = useState('');
+  const [password, setPassword] = useState('');
+  const [showPass, setShowPass] = useState(false);
+  const [errorMsg, setErrorMsg] = useState('');
+
+  const authInfo = useMemo(() => tru_get_auth_record(), []);
+
+  const handleSubmit = (e) => {
+    e.preventDefault();
+    setErrorMsg('');
+    const result = tru_login_panitia(username, password);
+    if (!result.ok) {
+      setErrorMsg(result.message || 'Gagal masuk.');
+      return;
+    }
+    onLoginSuccess(result.session);
+  };
+
+  return (
+    <div className="min-h-screen flex flex-col justify-between px-4 py-8">
+      <div className="w-full max-w-md mx-auto my-auto space-y-5">
+        {/* Identitas Lembaga */}
+        <div className="text-center space-y-2">
+          <div className="inline-flex items-center justify-center w-12 h-12 rounded-2xl bg-white border border-[#E2E8F0] shadow-sm">
+            <TruRingMark size={28} />
+          </div>
+          <h1 className="tru-heading text-xl sm:text-2xl font-semibold text-[#0B1220] m-0">
+            {TRU_APP_NAME} <span className="text-xs font-medium text-[#5A6475]">v{TRU_APP_VERSION}</span>
+          </h1>
+          <p className="text-xs sm:text-sm text-[#5A6475] m-0">
+            {eventConfig.institutionName}
+          </p>
+        </div>
+
+        {/* Kartu Form Login */}
+        <div className="tru-card-tray">
+          <form onSubmit={handleSubmit} className="tru-card space-y-4">
+            <div className="flex items-center gap-2 pb-3 border-b border-[#E2E8F0]">
+              <div className="w-8 h-8 rounded-xl bg-[#DCEBFD] text-[#1257E3] flex items-center justify-center shrink-0">
+                <TruIcon name="lock" size={16} />
+              </div>
+              <div>
+                <h2 className="tru-heading text-base font-semibold text-[#0B1220] m-0">
+                  Masuk Panel Panitia
+                </h2>
+                <p className="text-xs text-[#5A6475] m-0">
+                  Khusus bendahara &amp; pengurus pencatatan urunan
+                </p>
+              </div>
+            </div>
+
+            {errorMsg && (
+              <div className="p-3 rounded-xl bg-[#FDE7E5] text-[#C5221F] text-xs sm:text-sm font-medium">
+                {errorMsg}
+              </div>
+            )}
+
+            <div>
+              <label htmlFor="tru-login-user" className="block text-sm font-medium text-[#0B1220] mb-1">
+                Username
+              </label>
+              <input
+                id="tru-login-user"
+                type="text"
+                autoComplete="username"
+                className="tru-field"
+                placeholder="Masukkan username"
+                value={username}
+                onChange={(e) => setUsername(e.target.value)}
+                required
+              />
+            </div>
+
+            <div>
+              <label htmlFor="tru-login-pass" className="block text-sm font-medium text-[#0B1220] mb-1">
+                Password
+              </label>
+              <div className="relative">
+                <input
+                  id="tru-login-pass"
+                  type={showPass ? 'text' : 'password'}
+                  autoComplete="current-password"
+                  className="tru-field pr-16"
+                  placeholder="Masukkan password"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  required
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowPass((v) => !v)}
+                  className="absolute right-2.5 top-1/2 -translate-y-1/2 px-2 py-1 text-xs font-medium text-[#5A6475] hover:text-[#0B1220] bg-transparent border-0 cursor-pointer"
+                >
+                  {showPass ? 'Sembunyi' : 'Lihat'}
+                </button>
+              </div>
+            </div>
+
+            {authInfo.isDefault && (
+              <div className="p-3 rounded-xl bg-[#EEF2F8] text-xs text-[#5A6475] leading-relaxed">
+                Akun bawaan: username <strong className="text-[#0B1220]">admin</strong> &amp; password{' '}
+                <strong className="text-[#0B1220]">admin123</strong> (dapat diubah di menu Pengaturan).
+              </div>
+            )}
+
+            <button type="submit" className="tru-btn-primary w-full">
+              <TruIcon name="lock" size={16} />
+              <span>Masuk ke Aplikasi</span>
+            </button>
+          </form>
+        </div>
+
+        {/* Akses Publik Wali Santri Tanpa Login */}
+        <div className="tru-card-tray">
+          <div className="tru-card p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <h3 className="tru-heading text-sm font-semibold text-[#0B1220] m-0">
+                Wali Santri / Jamaah?
+              </h3>
+              <p className="text-xs text-[#5A6475] m-0 mt-0.5">
+                Lihat rekap pemasukan &amp; pengeluaran tanpa perlu login.
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={onOpenPublicWaliReport}
+              className="tru-btn-secondary h-9 px-3.5 text-xs shrink-0"
+            >
+              <TruIcon name="users" size={14} />
+              <span>Buka Laporan Wali</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <footer className="text-center text-xs text-[#5A6475] pt-6">
+        Dikembangkan oleh{' '}
+        <a href={TRU_DEV_URL} target="_blank" rel="noopener noreferrer" className="text-[#1257E3] underline">
+          {TRU_ORG_NAME}
+        </a>
+      </footer>
+    </div>
+  );
+};
+/* /#T:J21 */
+
+
 /* #T:J14 */
 'use strict';
 
 const { useState, useEffect, useCallback, useMemo } = React;
 
 const TruApp = () => {
+  const [session, setSession] = useState(() => tru_get_active_session());
   const [isWaliView, setIsWaliView] = useState(() => tru_is_wali_report_route());
   const [activeTab, setActiveTab] = useState('home');
   const [loading, setLoading] = useState(true);
@@ -4343,6 +4776,25 @@ const TruApp = () => {
     showToast('File CSV (6 kolom kas) berhasil diunduh.');
   };
 
+  const handleLoginSuccess = (newSess) => {
+    setSession(newSess);
+    showToast(`Selamat datang, ${newSess.username}.`);
+  };
+
+  const handleLogout = () => {
+    tru_logout_panitia();
+    setSession(null);
+    setActiveTab('home');
+    showToast('Anda telah keluar dari panel panitia.');
+  };
+
+  const handleOpenPublicWaliReport = () => {
+    const nextUrl = new URL(window.location.href);
+    nextUrl.searchParams.set('laporan', 'wali');
+    window.history.pushState({}, '', nextUrl.toString());
+    setIsWaliView(true);
+  };
+
   const handleCopyWaliLink = async () => {
     const shareUrl = tru_build_wali_share_url();
     try {
@@ -4475,6 +4927,7 @@ const TruApp = () => {
     [donaturList]
   );
 
+  // 1. Rute Publik Laporan Wali Santri: Selalu terbuka TANPA login
   if (isWaliView) {
     return (
       <TruLaporanWaliPage
@@ -4486,6 +4939,20 @@ const TruApp = () => {
     );
   }
 
+  // 2. Gerbang Wajib Login untuk Seluruh Halaman Panitia
+  if (!session) {
+    return (
+      <>
+        <TruLoginPage
+          eventConfig={eventConfig}
+          onLoginSuccess={handleLoginSuccess}
+          onOpenPublicWaliReport={handleOpenPublicWaliReport}
+        />
+        <TruToast toast={toast} onClose={() => setToast(null)} />
+      </>
+    );
+  }
+
   return (
     <div className="min-h-screen flex flex-col pb-24 lg:pb-10">
       <TruHeader
@@ -4494,6 +4961,8 @@ const TruApp = () => {
         syncState={syncState}
         pendingCount={pendingCount}
         onManualSync={handleManualSync}
+        onLogout={handleLogout}
+        sessionUser={session.username}
         eventConfig={eventConfig}
       />
 
