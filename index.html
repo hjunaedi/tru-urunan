@@ -10,14 +10,15 @@
   <meta property="og:title" content="Tru Urunan — Kas &amp; Laporan Wali Santri Ponpes Raudhatut Thalibin"/>
   <meta property="og:description" content="Transparansi catatan iuran, donatur, dan kas panitia Isra Mi'raj Ponpes Raudhatut Thalibin."/>
   <meta property="og:url" content="https://urunan.pointru.com/"/>
-  <meta property="og:image" content="https://urunan.pointru.com/og-image.png?v=2"/>
-  <meta property="og:image:type" content="image/png"/>
+  <meta property="og:image" content="https://urunan.pointru.com/og-share.jpg"/>
+  <meta property="og:image:secure_url" content="https://urunan.pointru.com/og-share.jpg"/>
+  <meta property="og:image:type" content="image/jpeg"/>
   <meta property="og:image:width" content="1200"/>
   <meta property="og:image:height" content="630"/>
   <meta name="twitter:card" content="summary_large_image"/>
   <meta name="twitter:title" content="Tru Urunan — Kas &amp; Laporan Wali Santri Ponpes Raudhatut Thalibin"/>
   <meta name="twitter:description" content="Transparansi catatan iuran, donatur, dan kas panitia Isra Mi'raj Ponpes Raudhatut Thalibin."/>
-  <meta name="twitter:image" content="https://urunan.pointru.com/og-image.png?v=2"/>
+  <meta name="twitter:image" content="https://urunan.pointru.com/og-share.jpg"/>
   <title>Tru Urunan v1.0.0 — Kas Urunan Isra Mi'raj Ponpes Raudhatut Thalibin</title>
   <link rel="preconnect" href="https://fonts.googleapis.com"/>
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
@@ -1934,6 +1935,16 @@ const TruIcon = ({ name, size = 18, className = '' }) => {
           <path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4" />
           <polyline points="16 17 21 12 16 7" />
           <line x1="21" y1="12" x2="9" y2="12" />
+        </svg>
+      );
+    case 'share':
+      return (
+        <svg {...props}>
+          <circle cx="18" cy="5" r="3" />
+          <circle cx="6" cy="12" r="3" />
+          <circle cx="18" cy="19" r="3" />
+          <line x1="8.59" y1="13.51" x2="15.42" y2="17.49" />
+          <line x1="15.41" y1="6.51" x2="8.59" y2="10.49" />
         </svg>
       );
     default:
@@ -4518,6 +4529,7 @@ const TruLaporanWaliPage = ({ eventConfig, localSuhun, localDonatur, localKas, o
   const [errorNote, setErrorNote] = useState('');
   const [countdown, setCountdown] = useState(() => tru_compute_countdown(eventConfig.eventDate));
   const [showIkutPopup, setShowIkutPopup] = useState(false);
+  const [copiedShare, setCopiedShare] = useState(false);
   const [reportData, setReportData] = useState({
     rows: [],
     totalMasuk: 0,
@@ -4595,6 +4607,36 @@ const TruLaporanWaliPage = ({ eventConfig, localSuhun, localDonatur, localKas, o
     loadReport();
   }, [loadReport]);
 
+  const handleShareReport = async () => {
+    const shareUrl = tru_build_wali_share_url();
+    const shareTitle = `Laporan Keuangan Wali Santri - ${eventConfig.institutionName}`;
+    const shareText = `Rekap transparansi kas urunan ${eventConfig.eventTitle}`;
+    try {
+      if (navigator.share) {
+        await navigator.share({ title: shareTitle, text: shareText, url: shareUrl });
+        return;
+      }
+    } catch (e) {
+      if (e && e.name === 'AbortError') return;
+    }
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        await navigator.clipboard.writeText(shareUrl);
+      } else {
+        const tmp = document.createElement('input');
+        tmp.value = shareUrl;
+        document.body.appendChild(tmp);
+        tmp.select();
+        document.execCommand('copy');
+        document.body.removeChild(tmp);
+      }
+      setCopiedShare(true);
+      setTimeout(() => setCopiedShare(false), 2500);
+    } catch (e) {
+      window.prompt('Salin link laporan wali santri:', shareUrl);
+    }
+  };
+
   return (
     <div className="min-h-screen flex flex-col pb-24">
       {/* Header Publik Minimalis Tanpa Menu Pengaturan */}
@@ -4621,16 +4663,27 @@ const TruLaporanWaliPage = ({ eventConfig, localSuhun, localDonatur, localKas, o
             </div>
           </div>
 
-          <button
-            type="button"
-            onClick={loadReport}
-            disabled={loading}
-            className="tru-btn-secondary h-9 px-3.5 text-xs shrink-0 disabled:opacity-60"
-            title="Muat ulang data terbaru"
-          >
-            <TruIcon name="sync" size={14} className={loading ? 'animate-spin' : ''} />
-            <span>{loading ? 'Menyegarkan...' : 'Segarkan'}</span>
-          </button>
+          <div className="flex items-center gap-1.5 shrink-0">
+            <button
+              type="button"
+              onClick={handleShareReport}
+              className="tru-btn-secondary h-9 px-3 text-xs"
+              title="Bagikan link laporan wali santri"
+            >
+              <TruIcon name={copiedShare ? 'check' : 'share'} size={14} />
+              <span>{copiedShare ? 'Tersalin!' : 'Bagikan'}</span>
+            </button>
+            <button
+              type="button"
+              onClick={loadReport}
+              disabled={loading}
+              className="tru-btn-secondary h-9 px-3 text-xs disabled:opacity-60"
+              title="Muat ulang data terbaru"
+            >
+              <TruIcon name="sync" size={14} className={loading ? 'animate-spin' : ''} />
+              <span className="hidden sm:inline">{loading ? 'Menyegarkan...' : 'Segarkan'}</span>
+            </button>
+          </div>
         </div>
       </header>
 
