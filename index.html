@@ -4422,8 +4422,12 @@ function tru_fetch_public_report(scriptUrl) {
     const target = new URL(scriptUrl);
     target.searchParams.set('action', 'publicReport');
 
-    fetch(target.toString(), { method: 'GET' })
+    const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+    const fetchTimer = ctrl ? setTimeout(() => ctrl.abort(), 8000) : null;
+
+    fetch(target.toString(), { method: 'GET', signal: ctrl ? ctrl.signal : undefined })
       .then((res) => {
+        if (fetchTimer) clearTimeout(fetchTimer);
         if (!res.ok) throw new Error('HTTP ' + res.status);
         return res.json();
       })
@@ -4520,6 +4524,8 @@ const TruLaporanWaliPage = ({ eventConfig, localSuhun, localDonatur, localKas, o
     totalKeluar: 0,
     saldoAkhir: 0
   });
+  const localRef = React.useRef({ localSuhun, localDonatur, localKas });
+  localRef.current = { localSuhun, localDonatur, localKas };
 
   useEffect(() => {
     try {
@@ -4574,7 +4580,8 @@ const TruLaporanWaliPage = ({ eventConfig, localSuhun, localDonatur, localKas, o
     }
 
     // Fallback ke data lokal perangkat (tetap disensor ***)
-    const localMasked = tru_build_masked_ledger_rows(localSuhun, localDonatur, localKas);
+    const curLocal = localRef.current;
+    const localMasked = tru_build_masked_ledger_rows(curLocal.localSuhun, curLocal.localDonatur, curLocal.localKas);
     setReportData(localMasked);
     setSourceInfo(
       localMasked.rows.length > 0
@@ -4582,7 +4589,7 @@ const TruLaporanWaliPage = ({ eventConfig, localSuhun, localDonatur, localKas, o
         : 'Belum ada data transaksi yang dimuat'
     );
     setLoading(false);
-  }, [localSuhun, localDonatur, localKas]);
+  }, []);
 
   useEffect(() => {
     loadReport();
@@ -5486,7 +5493,7 @@ const TruApp = () => {
       await refreshLocalState();
       setLoading(false);
 
-      if (tru_is_online() && tru_get_api_url()) {
+      if (tru_is_online() && tru_get_api_url() && !tru_is_wali_report_route() && !tru_is_ikut_urunan_route()) {
         tru_flush_outbox().then(async () => {
           if (!mounted) return;
           const remaining = await tru_get_pending_count();
