@@ -704,6 +704,23 @@ function tru_is_wali_report_route() {
   return false;
 }
 
+const TRU_PANITIA_WA = '62816752136';
+const TRU_PONPES_ALAMAT = 'Kampung Sindanghayu RT 005 RW 003, Desa Cibenda, Kec. Ciemas, Sukabumi, Jabar';
+
+/**
+ * Mengecek apakah URL saat ini sedang membuka halaman Ikut Urunan publik
+ * @returns {boolean}
+ */
+function tru_is_ikut_urunan_route() {
+  try {
+    const params = new URLSearchParams(window.location.search);
+    if (params.get('ikut') === 'urunan') return true;
+    const hash = String(window.location.hash || '').toLowerCase();
+    if (hash.includes('/ikut-urunan') || hash === '#ikut-urunan') return true;
+  } catch (e) {}
+  return false;
+}
+
 /**
  * Menghasilkan URL siap bagikan ke WhatsApp Wali Santri (tanpa token rahasia)
  * @returns {string}
@@ -4474,17 +4491,48 @@ function tru_compute_countdown(eventDateStr) {
   return { done: false, days, hours, minutes, seconds };
 }
 
-function tru_format_date_full(dateStr) { if (!dateStr) return '-'; const key = tru_normalize_date_key(dateStr); const d = key && /^\d{4}-\d{2}-\d{2}$/.test(key) ? new Date(`${key}T00:00:00+07:00`) : new Date(dateStr); if (isNaN(d.getTime())) return String(dateStr); return d.toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' }); } const TruLaporanWaliPage = ({ eventConfig, localSuhun, localDonatur, localKas }) => {
+/**
+ * Format tanggal lokal Indonesia lengkap (tanggal bulan tahun, contoh: 19 Desember 2026)
+ * @param {string} dateStr
+ * @returns {string}
+ */
+function tru_format_date_full(dateStr) {
+  if (!dateStr) return '-';
+  const key = tru_normalize_date_key(dateStr);
+  const d = key && /^\d{4}-\d{2}-\d{2}$/.test(key) ? new Date(`${key}T00:00:00+07:00`) : new Date(dateStr);
+  if (isNaN(d.getTime())) return String(dateStr);
+  return d.toLocaleDateString('id-ID', {
+    day: 'numeric',
+    month: 'long',
+    year: 'numeric'
+  });
+}
+
+const TruLaporanWaliPage = ({ eventConfig, localSuhun, localDonatur, localKas, onOpenIkutUrunan }) => {
   const [loading, setLoading] = useState(true);
   const [sourceInfo, setSourceInfo] = useState('');
   const [errorNote, setErrorNote] = useState('');
   const [countdown, setCountdown] = useState(() => tru_compute_countdown(eventConfig.eventDate));
+  const [showIkutPopup, setShowIkutPopup] = useState(false);
   const [reportData, setReportData] = useState({
     rows: [],
     totalMasuk: 0,
     totalKeluar: 0,
     saldoAkhir: 0
   });
+
+  useEffect(() => {
+    try {
+      if (sessionStorage.getItem('tru_ikut_popup_seen') === '1') return;
+    } catch (e) {}
+    const popupTimer = setTimeout(() => {
+      setShowIkutPopup(true);
+      try {
+        sessionStorage.setItem('tru_ikut_popup_seen', '1');
+      } catch (e) {}
+    }, 3000);
+    return () => clearTimeout(popupTimer);
+  }, []);
 
   useEffect(() => {
     setCountdown(tru_compute_countdown(eventConfig.eventDate));
@@ -4541,7 +4589,7 @@ function tru_format_date_full(dateStr) { if (!dateStr) return '-'; const key = t
   }, [loadReport]);
 
   return (
-    <div className="min-h-screen flex flex-col pb-12">
+    <div className="min-h-screen flex flex-col pb-24">
       {/* Header Publik Minimalis Tanpa Menu Pengaturan */}
       <header className="pt-3 pb-2 px-3 md:px-6">
         <div
@@ -4754,16 +4802,458 @@ function tru_format_date_full(dateStr) { if (!dateStr) return '-'; const key = t
           </a>
         </p>
       </footer>
+
+      {/* Sticky Bottom Bar Ajakan Ikut Urunan */}
+      {onOpenIkutUrunan && (
+        <div
+          className="fixed bottom-0 left-0 right-0 z-30 border-t px-3 py-2.5"
+          style={{
+            backgroundColor: 'rgba(255, 255, 255, 0.96)',
+            backdropFilter: 'blur(16px)',
+            borderColor: 'var(--tru-hairline-strong)',
+            boxShadow: '0 -8px 24px -12px var(--tru-shadow)'
+          }}
+        >
+          <div className="tru-container flex items-center justify-between gap-3 px-1">
+            <div className="min-w-0">
+              <div className="text-xs sm:text-sm font-semibold text-[#0B1220] tru-clip">
+                Ingin ikut berpartisipasi urunan?
+              </div>
+              <div className="text-[11px] text-[#5A6475] tru-clip">
+                Nominal bebas / sakadugana · QRIS Panitia &amp; Tunai
+              </div>
+            </div>
+            <button
+              type="button"
+              onClick={onOpenIkutUrunan}
+              className="tru-btn-primary h-10 min-h-0 px-4 text-xs sm:text-sm shrink-0"
+            >
+              <TruIcon name="heart" size={15} />
+              <span>Ikut Urunan</span>
+            </button>
+          </div>
+        </div>
+      )}
+
+      {/* Popup Ajakan Ikut Urunan (muncul otomatis setelah 3 detik) */}
+      {showIkutPopup && onOpenIkutUrunan && (
+        <div
+          className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-3 sm:p-4"
+          style={{ backgroundColor: 'rgba(11, 18, 32, 0.55)' }}
+          role="dialog"
+          aria-modal="true"
+        >
+          <div className="w-full sm:max-w-md rounded-3xl bg-white p-5 sm:p-6 shadow-2xl space-y-4">
+            <div className="flex items-start justify-between gap-3">
+              <div className="flex items-center gap-2.5">
+                <div className="w-10 h-10 rounded-2xl bg-[#DCEBFD] text-[#1257E3] flex items-center justify-center shrink-0">
+                  <TruIcon name="heart" size={20} />
+                </div>
+                <div>
+                  <h2 className="tru-heading text-base sm:text-lg font-semibold text-[#0B1220] m-0">
+                    Yuk, Ikut Urunan Rajaban!
+                  </h2>
+                  <p className="text-xs text-[#5A6475] m-0">
+                    Ponpes Raudhatut Thalibin
+                  </p>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => setShowIkutPopup(false)}
+                className="w-8 h-8 rounded-full bg-[#EEF2F8] text-[#5A6475] flex items-center justify-center border-0 cursor-pointer shrink-0"
+                aria-label="Tutup popup"
+              >
+                <TruIcon name="close" size={15} />
+              </button>
+            </div>
+
+            <p className="text-xs sm:text-sm text-[#0B1220] m-0 leading-relaxed">
+              Dana digunakan untuk <strong>Kadeudeuh Kiyai &amp; Qori</strong>, <strong>jamuan santri &amp; tamu</strong>, serta <strong>hadrohan santri</strong>. Nominal bebas seikhlasnya, bisa langsung scan <strong>QRIS Panitia</strong>.
+            </p>
+
+            <div className="flex items-center justify-end gap-2 pt-1">
+              <button
+                type="button"
+                onClick={() => setShowIkutPopup(false)}
+                className="tru-btn-secondary h-10 min-h-0 px-4 text-xs sm:text-sm"
+              >
+                Nanti Saja
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setShowIkutPopup(false);
+                  onOpenIkutUrunan();
+                }}
+                className="tru-btn-primary h-10 min-h-0 px-4 text-xs sm:text-sm"
+              >
+                <TruIcon name="heart" size={15} />
+                <span>Ikut Urunan Sekarang</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 };
 /* /#T:J19 */
 
 
+/* #T:J22 */
+'use strict';
+
+const TRU_SANTRI_GALLERY = [
+  { file: 'santri-1.jpg', caption: 'Kegiatan mengaji & santri putra Ponpes Raudhatut Thalibin' },
+  { file: 'santri-2.jpg', caption: 'Kebersamaan santri Ma\'had Al-Islam Raudhatut Thalibin' },
+  { file: 'santri-3.jpg', caption: 'Santri putri dalam pembelajaran kitab & Al-Qur\'an' },
+  { file: 'santri-4.jpg', caption: 'Santri putra di majelis taklim ponpes' }
+];
+
+/**
+ * Membangun URL WhatsApp konfirmasi dengan pesan otomatis & pengingat lampiran bukti
+ * @param {string} nama
+ * @param {number} nominal
+ * @param {string} metode
+ * @returns {string}
+ */
+function tru_build_wa_confirm_url(nama, nominal, metode) {
+  const cleanNama = tru_sanitize_text(nama) || 'Hamba Allah';
+  const nominalText = nominal > 0 ? tru_format_idr(nominal) : 'Seikhlasnya';
+  const msg =
+    `Assalamu'alaikum Panitia Isra Mi'raj Ponpes Raudhatut Thalibin.%0A%0A` +
+    `Saya ingin konfirmasi ikut urunan:%0A` +
+    `- Nama: ${encodeURIComponent(cleanNama)}%0A` +
+    `- Nominal: ${encodeURIComponent(nominalText)}%0A` +
+    `- Metode: ${encodeURIComponent(metode)}%0A%0A` +
+    `Berikut saya lampirkan bukti kirim/transfernya. Jazakumullahu khairan.`;
+  return `https://wa.me/${TRU_PANITIA_WA}?text=${msg}`;
+}
+
+const TruIkutUrunanPage = ({ eventConfig, onBackToReport }) => {
+  const [nama, setNama] = useState('');
+  const [nominalText, setNominalText] = useState('100.000');
+  const [metode, setMetode] = useState('QRIS a/n Panitia (Hendi Junaedi)');
+  const [previewImg, setPreviewImg] = useState(null);
+
+  const nominalNum = tru_parse_number(nominalText);
+  const waUrl = tru_build_wa_confirm_url(nama, nominalNum, metode);
+
+  const imgSrcWithFallback = (fileName) => ({
+    src: `galeri/${fileName}`,
+    onError: (e) => {
+      if (!e.currentTarget.dataset.fb) {
+        e.currentTarget.dataset.fb = '1';
+        e.currentTarget.src = `assets/img/${fileName}`;
+      }
+    }
+  });
+
+  return (
+    <div className="min-h-screen flex flex-col pb-12">
+      {/* Header Publik Ringkas */}
+      <header className="pt-3 pb-2 px-3 md:px-6">
+        <div
+          className="tru-container flex items-center justify-between gap-3 px-4 py-3 rounded-full border"
+          style={{
+            backgroundColor: 'rgba(255, 255, 255, 0.92)',
+            borderColor: 'var(--tru-hairline-strong)',
+            boxShadow: '0 10px 28px -16px var(--tru-shadow)'
+          }}
+        >
+          <div className="flex items-center gap-2.5 min-w-0">
+            <TruRingMark size={26} />
+            <div className="min-w-0">
+              <span className="tru-heading font-semibold text-base text-[#0B1220] tru-clip block">
+                Ikut Urunan &amp; Shodaqoh
+              </span>
+              <p className="text-xs text-[#5A6475] tru-clip m-0">
+                {eventConfig.institutionName}
+              </p>
+            </div>
+          </div>
+
+          <button
+            type="button"
+            onClick={onBackToReport}
+            className="tru-btn-secondary h-9 px-3.5 text-xs shrink-0"
+          >
+            <TruIcon name="wallet" size={14} />
+            <span>Lihat Laporan</span>
+          </button>
+        </div>
+      </header>
+
+      <main id="tru-main-content" className="tru-container flex-1 pt-4 space-y-5 max-w-3xl">
+        {/* 1. Ajakan & Penjelasan Singkat */}
+        <div className="tru-card-tray">
+          <div className="tru-card tru-card--featured space-y-3">
+            <span
+              className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium"
+              style={{ backgroundColor: 'rgba(11, 18, 32, 0.2)', color: '#FFFFFF' }}
+            >
+              <TruIcon name="heart" size={13} />
+              <span>Terbuka untuk Wali Santri &amp; Muhsinin</span>
+            </span>
+
+            <h1 className="tru-heading text-xl sm:text-2xl font-semibold text-white m-0">
+              Mari Bersama Sukseskan Peringatan Isra Mi&apos;raj 1448 H
+            </h1>
+            <p className="text-xs sm:text-sm text-[#EDF4FF] m-0 leading-relaxed opacity-95">
+              Urunan/shodaqoh dengan <strong>nominal bebas (sakadugana)</strong> untuk mendukung kelancaran acara pada <strong>19 Desember 2026</strong>:
+            </p>
+
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 pt-1 text-xs">
+              {[
+                'Kadeudeuh Kiyai & Qori',
+                'Jamuan, Pipiti & Konsumsi Santri',
+                'Perlengkapan & Hadrohan Santri'
+              ].map((item) => (
+                <div
+                  key={item}
+                  className="flex items-center gap-2 px-3 py-2 rounded-xl text-white"
+                  style={{ backgroundColor: 'rgba(255,255,255,0.14)' }}
+                >
+                  <TruIcon name="check" size={14} />
+                  <span>{item}</span>
+                </div>
+              ))}
+            </div>
+
+            <p className="text-[11px] sm:text-xs text-[#EDF4FF] m-0 pt-1 opacity-90">
+              Lokasi: {TRU_PONPES_ALAMAT}
+            </p>
+          </div>
+        </div>
+
+        {/* 2. Nominal Bebas & Metode Pembayaran (QRIS + Lainnya) */}
+        <div className="grid grid-cols-1 md:grid-cols-12 gap-5">
+          {/* Kolom Kiri: Pilih Nominal & Konfirmasi WA */}
+          <div className="md:col-span-7 tru-card-tray">
+            <div className="tru-card h-full space-y-4">
+              <h2 className="tru-heading text-base font-semibold text-[#0B1220] m-0">
+                1. Isi Nominal Bebas &amp; Nama
+              </h2>
+
+              <div>
+                <span className="block text-xs font-medium text-[#5A6475] mb-1.5">
+                  Pilihan Cepat Nominal:
+                </span>
+                <div className="flex flex-wrap gap-2">
+                  {['50.000', '100.000', '200.000', '500.000'].map((val) => (
+                    <button
+                      key={val}
+                      type="button"
+                      onClick={() => setNominalText(val)}
+                      className="h-9 px-3.5 rounded-full text-xs font-medium border-0 cursor-pointer transition-colors"
+                      style={{
+                        backgroundColor: nominalText === val ? 'var(--tru-tint)' : 'var(--tru-surface-tray)',
+                        color: nominalText === val ? 'var(--tru-primary)' : 'var(--tru-on-surface)'
+                      }}
+                    >
+                      Rp {val}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <div>
+                <label className="block text-sm font-medium text-[#0B1220] mb-1">
+                  Nominal Urunan Bebas (Rp)
+                </label>
+                <input
+                  type="text"
+                  inputMode="numeric"
+                  className="tru-field tru-num"
+                  placeholder="Contoh: 50.000 atau bebas"
+                  value={nominalText}
+                  onChange={(e) => setNominalText(tru_format_input_idr(e.target.value))}
+                />
+              </div>
+
+              <div>
+                <label className="block text-sm font-medium text-[#0B1220] mb-1">
+                  Nama Penyetor (Opsional)
+                </label>
+                <input
+                  type="text"
+                  className="tru-field"
+                  placeholder="Kosongkan jika ingin ditulis Hamba Allah"
+                  value={nama}
+                  onChange={(e) => setNama(e.target.value)}
+                />
+              </div>
+
+              <div>
+                <label className="block text-sm font-medium text-[#0B1220] mb-1">
+                  Metode Penyetoran
+                </label>
+                <select
+                  className="tru-field"
+                  value={metode}
+                  onChange={(e) => setMetode(e.target.value)}
+                >
+                  <option value="QRIS a/n Panitia (Hendi Junaedi)">QRIS a/n Panitia (Hendi Junaedi)</option>
+                  <option value="Tunai Langsung ke Bendahara">Tunai Langsung ke Bendahara</option>
+                  <option value="Titip via Guru Ngaji">Titip via Guru Ngaji</option>
+                </select>
+              </div>
+
+              <div className="pt-2 space-y-2">
+                <a
+                  href={waUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="tru-btn-primary w-full no-underline"
+                >
+                  <TruIcon name="check" size={16} />
+                  <span>Konfirmasi &amp; Kirim Bukti ke WA Panitia</span>
+                </a>
+                <p className="text-[11px] text-[#5A6475] text-center m-0">
+                  Klik tombol di atas untuk membuka WhatsApp (0816-7521-36) dan lampirkan bukti transfernya.
+                </p>
+              </div>
+            </div>
+          </div>
+
+          {/* Kolom Kanan: QRIS a/n Panitia */}
+          <div className="md:col-span-5 tru-card-tray">
+            <div className="tru-card h-full flex flex-col justify-between space-y-3 text-center">
+              <div>
+                <h2 className="tru-heading text-base font-semibold text-[#0B1220] m-0">
+                  2. Scan QRIS Panitia
+                </h2>
+                <p className="text-xs text-[#5A6475] m-0 mt-0.5">
+                  a/n <strong>HENDI JUNAEDI</strong> · Bisa dari semua e-wallet &amp; m-banking
+                </p>
+              </div>
+
+              <button
+                type="button"
+                onClick={() => setPreviewImg({ file: 'qris-panitia.jpg', caption: 'QRIS Panitia a/n HENDI JUNAEDI (NMID: ID1021085831373)' })}
+                className="p-2 rounded-2xl bg-[#EEF2F8] border border-[#E2E8F0] cursor-pointer overflow-hidden mx-auto"
+                title="Klik untuk memperbesar QRIS"
+              >
+                <img
+                  {...imgSrcWithFallback('qris-panitia.jpg')}
+                  alt="QRIS Panitia Tru Urunan a/n Hendi Junaedi"
+                  className="w-full max-w-[230px] rounded-xl object-contain mx-auto block"
+                />
+              </button>
+
+              <div className="flex items-center justify-center gap-2">
+                <a
+                  href="galeri/qris-panitia.jpg"
+                  download="QRIS-Panitia-Ponpes-Raudhatut-Thalibin.jpg"
+                  className="tru-btn-secondary h-9 px-3.5 text-xs no-underline"
+                >
+                  <TruIcon name="download" size={14} />
+                  <span>Simpan QRIS</span>
+                </a>
+                <button
+                  type="button"
+                  onClick={() => setPreviewImg({ file: 'qris-panitia.jpg', caption: 'QRIS Panitia a/n HENDI JUNAEDI' })}
+                  className="tru-btn-secondary h-9 px-3.5 text-xs"
+                >
+                  <TruIcon name="search" size={14} />
+                  <span>Perbesar</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* 3. Dokumentasi Santri Ponpes Raudhatut Thalibin */}
+        <div className="tru-card-tray">
+          <div className="tru-card space-y-3">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h2 className="tru-heading text-base font-semibold text-[#0B1220] m-0">
+                  Dokumentasi Santri &amp; Kegiatan Ponpes
+                </h2>
+                <p className="text-xs text-[#5A6475] m-0 mt-0.5">
+                  {TRU_PONPES_ALAMAT}
+                </p>
+              </div>
+              <span className="tru-chip tru-chip--info">56+ Santri Aktif</span>
+            </div>
+
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+              {TRU_SANTRI_GALLERY.map((item) => (
+                <button
+                  key={item.file}
+                  type="button"
+                  onClick={() => setPreviewImg(item)}
+                  className="group relative aspect-[4/3] rounded-2xl overflow-hidden border border-[#E2E8F0] bg-[#EEF2F8] p-0 cursor-pointer"
+                  title={item.caption}
+                >
+                  <img
+                    {...imgSrcWithFallback(item.file)}
+                    alt={item.caption}
+                    loading="lazy"
+                    className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
+                  />
+                </button>
+              ))}
+            </div>
+          </div>
+        </div>
+      </main>
+
+      <footer className="tru-container mt-10 pt-5 border-t border-[#E2E8F0] text-center text-xs text-[#5A6475]">
+        <p className="m-0">
+          {TRU_APP_NAME} v{TRU_APP_VERSION} · {eventConfig.institutionName}
+        </p>
+        <p className="m-0 mt-1">
+          {TRU_PONPES_ALAMAT}
+        </p>
+      </footer>
+
+      {/* Modal Perbesar Gambar (QRIS / Dokumentasi) */}
+      {previewImg && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center p-4"
+          style={{ backgroundColor: 'rgba(11, 18, 32, 0.78)' }}
+          onClick={() => setPreviewImg(null)}
+          role="dialog"
+          aria-modal="true"
+        >
+          <div
+            className="w-full max-w-lg rounded-3xl bg-white p-4 space-y-3 shadow-2xl"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-xs sm:text-sm font-medium text-[#0B1220] tru-clip">
+                {previewImg.caption}
+              </span>
+              <button
+                type="button"
+                onClick={() => setPreviewImg(null)}
+                className="w-8 h-8 rounded-full bg-[#EEF2F8] text-[#0B1220] flex items-center justify-center border-0 cursor-pointer shrink-0"
+                aria-label="Tutup pratinjau"
+              >
+                <TruIcon name="close" size={16} />
+              </button>
+            </div>
+            <img
+              {...imgSrcWithFallback(previewImg.file)}
+              alt={previewImg.caption}
+              className="w-full max-h-[75vh] object-contain rounded-2xl bg-[#FCFCFE]"
+            />
+          </div>
+        </div>
+      )}
+    </div>
+  );
+};
+/* /#T:J22 */
+
+
 /* #T:J21 */
 'use strict';
 
-const TruLoginPage = ({ eventConfig, onLoginSuccess, onOpenPublicWaliReport }) => {
+const TruLoginPage = ({ eventConfig, onLoginSuccess, onOpenPublicWaliReport, onOpenIkutUrunan }) => {
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
   const [showPass, setShowPass] = useState(false);
@@ -4878,14 +5368,24 @@ const TruLoginPage = ({ eventConfig, onLoginSuccess, onOpenPublicWaliReport }) =
                 Lihat rekap pemasukan &amp; pengeluaran tanpa perlu login.
               </p>
             </div>
-            <button
-              type="button"
-              onClick={onOpenPublicWaliReport}
-              className="tru-btn-secondary h-9 px-3.5 text-xs shrink-0"
-            >
-              <TruIcon name="users" size={14} />
-              <span>Buka Laporan Wali</span>
-            </button>
+            <div className="flex flex-wrap gap-2 shrink-0">
+              <button
+                type="button"
+                onClick={onOpenPublicWaliReport}
+                className="tru-btn-secondary h-9 px-3.5 text-xs"
+              >
+                <TruIcon name="users" size={14} />
+                <span>Buka Laporan Wali</span>
+              </button>
+              <button
+                type="button"
+                onClick={onOpenIkutUrunan}
+                className="tru-btn-primary h-9 min-h-0 px-3.5 text-xs"
+              >
+                <TruIcon name="heart" size={14} />
+                <span>Ikut Urunan</span>
+              </button>
+            </div>
           </div>
         </div>
       </div>
@@ -4910,6 +5410,7 @@ const { useState, useEffect, useCallback, useMemo } = React;
 const TruApp = () => {
   const [session, setSession] = useState(() => tru_get_active_session());
   const [isWaliView, setIsWaliView] = useState(() => tru_is_wali_report_route());
+  const [isIkutView, setIsIkutView] = useState(() => tru_is_ikut_urunan_route());
   const [activeTab, setActiveTab] = useState('home');
   const [loading, setLoading] = useState(true);
   const [syncState, setSyncState] = useState(() => (tru_is_online() ? 'synced' : 'offline'));
@@ -4939,7 +5440,10 @@ const TruApp = () => {
   }, []);
 
   useEffect(() => {
-    const onRouteChange = () => setIsWaliView(tru_is_wali_report_route());
+    const onRouteChange = () => {
+      setIsWaliView(tru_is_wali_report_route());
+      setIsIkutView(tru_is_ikut_urunan_route());
+    };
     window.addEventListener('hashchange', onRouteChange);
     window.addEventListener('popstate', onRouteChange);
     return () => {
@@ -5198,10 +5702,19 @@ const TruApp = () => {
   };
 
   const handleOpenPublicWaliReport = () => {
-    const nextUrl = new URL(window.location.href);
+    const nextUrl = new URL(window.location.origin + window.location.pathname);
     nextUrl.searchParams.set('laporan', 'wali');
     window.history.pushState({}, '', nextUrl.toString());
+    setIsIkutView(false);
     setIsWaliView(true);
+  };
+
+  const handleOpenIkutUrunan = () => {
+    const nextUrl = new URL(window.location.origin + window.location.pathname);
+    nextUrl.searchParams.set('ikut', 'urunan');
+    window.history.pushState({}, '', nextUrl.toString());
+    setIsWaliView(false);
+    setIsIkutView(true);
   };
 
   const handleCopyWaliLink = async () => {
@@ -5336,7 +5849,19 @@ const TruApp = () => {
     [donaturList]
   );
 
-  // 1. Rute Publik Laporan Wali Santri: Selalu terbuka TANPA login
+  // 1. Rute Publik Ikut Urunan & Laporan Wali Santri: Selalu terbuka TANPA login
+  if (isIkutView) {
+    return (
+      <>
+        <TruIkutUrunanPage
+          eventConfig={eventConfig}
+          onBackToReport={handleOpenPublicWaliReport}
+        />
+        <TruInstallPrompt />
+      </>
+    );
+  }
+
   if (isWaliView) {
     return (
       <>
@@ -5345,6 +5870,7 @@ const TruApp = () => {
           localSuhun={suhunList}
           localDonatur={donaturList}
           localKas={kasList}
+          onOpenIkutUrunan={handleOpenIkutUrunan}
         />
         <TruInstallPrompt />
       </>
@@ -5359,6 +5885,7 @@ const TruApp = () => {
           eventConfig={eventConfig}
           onLoginSuccess={handleLoginSuccess}
           onOpenPublicWaliReport={handleOpenPublicWaliReport}
+          onOpenIkutUrunan={handleOpenIkutUrunan}
         />
         <TruInstallPrompt />
         <TruToast toast={toast} onClose={() => setToast(null)} />
