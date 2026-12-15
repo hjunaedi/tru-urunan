@@ -1444,10 +1444,12 @@ function tru_escape_xml(val) {
 function tru_build_ledger_rows(suhunList, donaturList, kasList) {
   const rawEntries = [];
 
+  let totalUrunan = 0;
   // 1. Pemasukan dari Urunan Wali Santri (hanya yang nominal > 0)
   (suhunList || []).forEach((s) => {
     const nom = Number(s.nominal_dibayar) || 0;
     if (nom > 0) {
+      totalUrunan += nom;
       const santriInfo = s.daftar_santri ? ` (${s.daftar_santri})` : '';
       const viaInfo = s.perantara_setor ? ` - ${s.perantara_setor}` : '';
       rawEntries.push({
@@ -1463,10 +1465,12 @@ function tru_build_ledger_rows(suhunList, donaturList, kasList) {
 
   // 2. Pemasukan dari Donatur Sukarela
   let donaturCount = 0;
+  let totalDonatur = 0;
   (donaturList || []).forEach((d) => {
     const nom = Number(d.nominal) || 0;
     if (nom > 0) {
       donaturCount++;
+      totalDonatur += nom;
       const pos = d.peruntukan ? ` [${d.peruntukan}]` : '';
       rawEntries.push({
         tanggal: tru_normalize_date_key(d.tanggal || ''),
@@ -1531,7 +1535,9 @@ function tru_build_ledger_rows(suhunList, donaturList, kasList) {
     totalKeluar,
     saldoAkhir: runningSaldo,
     suhunCount,
+    totalUrunan,
     donaturCount,
+    totalDonatur,
     dokumentasi: []
   };
 }
@@ -1542,7 +1548,16 @@ function tru_build_ledger_rows(suhunList, donaturList, kasList) {
  * @param {{ suhunList: Array, donaturList: Array, kasList: Array, eventConfig: Object }} params
  */
 function tru_download_ledger_excel({ suhunList, donaturList, kasList, eventConfig }) {
-  const { rows, totalMasuk, totalKeluar, saldoAkhir } = tru_build_ledger_rows(
+  const {
+    rows,
+    totalMasuk,
+    totalKeluar,
+    saldoAkhir,
+    suhunCount,
+    totalUrunan,
+    donaturCount,
+    totalDonatur
+  } = tru_build_ledger_rows(
     suhunList,
     donaturList,
     kasList
@@ -1682,6 +1697,29 @@ function tru_download_ledger_excel({ suhunList, donaturList, kasList, eventConfi
     <Cell ss:StyleID="sTotalNum"><Data ss:Type="Number">${totalKeluar}</Data></Cell>
     <Cell ss:StyleID="sTotalNum"><Data ss:Type="Number">${saldoAkhir}</Data></Cell>
    </Row>
+   <Row ss:Height="12"/>
+   <Row ss:Height="22">
+    <Cell ss:MergeAcross="2" ss:StyleID="sLeft"><Data ss:Type="String">Total Urunan Wali Santri (${suhunCount} Suhun)</Data></Cell>
+    <Cell ss:StyleID="sCurrencyBold"><Data ss:Type="Number">${totalUrunan}</Data></Cell>
+   </Row>
+   <Row ss:Height="22">
+    <Cell ss:MergeAcross="2" ss:StyleID="sLeft"><Data ss:Type="String">Total Donatur (${donaturCount} Donatur)</Data></Cell>
+    <Cell ss:StyleID="sCurrencyBold"><Data ss:Type="Number">${totalDonatur}</Data></Cell>
+   </Row>
+   <Row ss:Height="14"/>
+   <Row ss:Height="24">
+    <Cell ss:MergeAcross="5" ss:StyleID="sSub"><Data ss:Type="String">Jazakumullahu khairan katsiran kepada seluruh Wali Santri, para Donatur, serta segenap Panitia yang telah berkontribusi demi kelancaran acara ini.</Data></Cell>
+   </Row>
+   <Row ss:Height="16"/>
+   <Row ss:Height="20">
+    <Cell ss:MergeAcross="2" ss:StyleID="sCenter"><Data ss:Type="String">Mengetahui, Guru Ngaji</Data></Cell>
+    <Cell ss:MergeAcross="2" ss:StyleID="sCenter"><Data ss:Type="String">a/n Panitia Pelaksana</Data></Cell>
+   </Row>
+   <Row ss:Height="44"/>
+   <Row ss:Height="20">
+    <Cell ss:MergeAcross="2" ss:StyleID="sCenter"><Data ss:Type="String">( Yanda )</Data></Cell>
+    <Cell ss:MergeAcross="2" ss:StyleID="sCenter"><Data ss:Type="String">( Hendi Junaedi )</Data></Cell>
+   </Row>
   </Table>
  </Worksheet>
 </Workbook>`;
@@ -1698,7 +1736,16 @@ function tru_download_ledger_excel({ suhunList, donaturList, kasList, eventConfi
  * @param {{ suhunList: Array, donaturList: Array, kasList: Array }} params
  */
 function tru_download_ledger_csv({ suhunList, donaturList, kasList }) {
-  const { rows, totalMasuk, totalKeluar, saldoAkhir } = tru_build_ledger_rows(
+  const {
+    rows,
+    totalMasuk,
+    totalKeluar,
+    saldoAkhir,
+    suhunCount,
+    totalUrunan,
+    donaturCount,
+    totalDonatur
+  } = tru_build_ledger_rows(
     suhunList,
     donaturList,
     kasList
@@ -1717,6 +1764,10 @@ function tru_download_ledger_csv({ suhunList, donaturList, kasList }) {
   );
 
   bodyLines.push(['', '', '"TOTAL KESELURUHAN"', totalMasuk, totalKeluar, saldoAkhir].join(','));
+  bodyLines.push(['', '', `"Total Urunan Wali Santri (${suhunCount} Suhun)"`, totalUrunan, '', ''].join(','));
+  bodyLines.push(['', '', `"Total Donatur (${donaturCount} Donatur)"`, totalDonatur, '', ''].join(','));
+  bodyLines.push(['', '', '"Terima kasih kepada seluruh Wali Santri, para Donatur, serta segenap Panitia."', '', '', ''].join(','));
+  bodyLines.push(['', '', '"Mengetahui, Guru Ngaji: Yanda"', '"a/n Panitia: Hendi Junaedi"', '', ''].join(','));
 
   const csvString = '\uFEFF' + [headers.join(','), ...bodyLines].join('\n');
   const blob = new Blob([csvString], { type: 'text/csv;charset=utf-8;' });
@@ -1822,7 +1873,9 @@ function tru_build_masked_ledger_rows(suhunList, donaturList, kasList) {
     totalKeluar,
     saldoAkhir: runningSaldo,
     suhunCount,
+    totalUrunan,
     donaturCount,
+    totalDonatur,
     dokumentasi: []
   };
 }
