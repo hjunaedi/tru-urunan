@@ -1442,9 +1442,11 @@ function tru_build_ledger_rows(suhunList, donaturList, kasList) {
   });
 
   // 2. Pemasukan dari Donatur Sukarela
+  let donaturCount = 0;
   (donaturList || []).forEach((d) => {
     const nom = Number(d.nominal) || 0;
     if (nom > 0) {
+      donaturCount++;
       const pos = d.peruntukan ? ` [${d.peruntukan}]` : '';
       rawEntries.push({
         tanggal: tru_normalize_date_key(d.tanggal || ''),
@@ -1507,7 +1509,10 @@ function tru_build_ledger_rows(suhunList, donaturList, kasList) {
     rows,
     totalMasuk,
     totalKeluar,
-    saldoAkhir: runningSaldo
+    saldoAkhir: runningSaldo,
+    suhunCount,
+    donaturCount,
+    dokumentasi: []
   };
 }
 
@@ -1713,9 +1718,11 @@ function tru_download_ledger_csv({ suhunList, donaturList, kasList }) {
 function tru_build_masked_ledger_rows(suhunList, donaturList, kasList) {
   const rawEntries = [];
 
+  let suhunCount = 0;
   (suhunList || []).forEach((s) => {
     const nom = Number(s.nominal_dibayar) || 0;
     if (nom > 0) {
+      suhunCount++;
       const jmlSantri = Number(s.jumlah_santri) || 1;
       const viaInfo = s.perantara_setor ? ` - ${s.perantara_setor}` : '';
       rawEntries.push({
@@ -1729,9 +1736,11 @@ function tru_build_masked_ledger_rows(suhunList, donaturList, kasList) {
     }
   });
 
+  let donaturCount = 0;
   (donaturList || []).forEach((d) => {
     const nom = Number(d.nominal) || 0;
     if (nom > 0) {
+      donaturCount++;
       const pos = d.peruntukan ? ` [${d.peruntukan}]` : '';
       rawEntries.push({
         tanggal: tru_normalize_date_key(d.tanggal || ''),
@@ -1791,7 +1800,10 @@ function tru_build_masked_ledger_rows(suhunList, donaturList, kasList) {
     rows,
     totalMasuk,
     totalKeluar,
-    saldoAkhir: runningSaldo
+    saldoAkhir: runningSaldo,
+    suhunCount,
+    donaturCount,
+    dokumentasi: []
   };
 }
 /* /#T:J18 */
@@ -4037,6 +4049,93 @@ const TruSettingsPage = ({
   const [newPass, setNewPass] = useState('');
   const [confirmPass, setConfirmPass] = useState('');
 
+  const [dokList, setDokList] = useState([]);
+  const [dokJudul, setDokJudul] = useState('');
+  const [busyDok, setBusyDok] = useState(false);
+
+  const loadDokumentasi = async () => {
+    const url = tru_get_public_api_url();
+    if (!url || !tru_is_online()) return;
+    try {
+      const data = await tru_fetch_public_report(url);
+      if (data && Array.isArray(data.dokumentasi)) {
+        setDokList(data.dokumentasi);
+      }
+    } catch (e) {}
+  };
+
+  useEffect(() => {
+    loadDokumentasi();
+  }, []);
+
+  const handleUploadDok = async (e) => {
+    const file = e.target.files && e.target.files[0];
+    e.target.value = '';
+    if (!file) return;
+    const url = tru_get_api_url();
+    if (!url) {
+      showToast('URL Google Apps Script belum diatur.', 'error');
+      return;
+    }
+    setBusyDok(true);
+    try {
+      const dataUrl = await new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => {
+          const img = new Image();
+          img.onload = () => {
+            const maxW = 720;
+            const scale = img.width > maxW ? maxW / img.width : 1;
+            const canvas = document.createElement('canvas');
+            canvas.width = Math.round(img.width * scale);
+            canvas.height = Math.round(img.height * scale);
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+            resolve(canvas.toDataURL('image/jpeg', 0.72));
+          };
+          img.onerror = () => reject(new Error('Gagal membaca gambar.'));
+          img.src = reader.result;
+        };
+        reader.onerror = () => reject(new Error('Gagal membuka file.'));
+        reader.readAsDataURL(file);
+      });
+
+      const res = await tru_api_post(url, {
+        action: 'addDokumentasi',
+        id: tru_uuid(),
+        judul: tru_sanitize_text(dokJudul) || 'Dokumentasi Kegiatan',
+        data_url: dataUrl
+      });
+      if (res && res.status === 'success') {
+        setDokJudul('');
+        await loadDokumentasi();
+        showToast('Foto dokumentasi berhasil ditambahkan ke Laporan Wali.');
+      } else {
+        showToast((res && res.message) || 'Gagal mengunggah foto.', 'error');
+      }
+    } catch (err) {
+      showToast(err.message || 'Gagal memproses foto.', 'error');
+    } finally {
+      setBusyDok(false);
+    }
+  };
+
+  const handleDeleteDok = async (id) => {
+    if (!window.confirm('Hapus foto dokumentasi ini dari laporan?')) return;
+    const url = tru_get_api_url();
+    if (!url) return;
+    setBusyDok(true);
+    try {
+      const res = await tru_api_post(url, { action: 'deleteDokumentasi', id });
+      if (res && res.status === 'success') {
+        await loadDokumentasi();
+        showToast('Foto dokumentasi dihapus.');
+      }
+    } finally {
+      setBusyDok(false);
+    }
+  };
+
   const handleUpdateAuth = (e) => {
     e.preventDefault();
     if (newPass !== confirmPass) {
@@ -4414,6 +4513,72 @@ const TruSettingsPage = ({
           </div>
         </form>
       </div>
+
+      {/* Bagian 5: Foto Dokumentasi Laporan Wali Santri */}
+      <div className="tru-card-tray">
+        <div className="tru-card space-y-4">
+          <div>
+            <h2 className="tru-heading text-base font-semibold text-[#0B1220] m-0">
+              5. Foto Dokumentasi Laporan Wali Santri
+            </h2>
+            <p className="text-xs text-[#5A6475] m-0 mt-0.5">
+              Pilih foto dari galeri HP/komputer (otomatis dikompres) agar langsung tampil di halaman Laporan Wali Santri.
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 items-end">
+            <div>
+              <label className="block text-sm font-medium text-[#0B1220] mb-1">
+                Keterangan Foto (Opsional)
+              </label>
+              <input
+                type="text"
+                className="tru-field"
+                placeholder="Contoh: Persiapan tenda & panggung"
+                value={dokJudul}
+                onChange={(e) => setDokJudul(e.target.value)}
+              />
+            </div>
+            <div>
+              <label className={`tru-btn-primary w-full cursor-pointer ${busyDok ? 'opacity-60 pointer-events-none' : ''}`}>
+                <TruIcon name={busyDok ? 'sync' : 'plus'} size={16} className={busyDok ? 'animate-spin' : ''} />
+                <span>{busyDok ? 'Mengunggah Foto...' : 'Pilih & Upload Foto'}</span>
+                <input
+                  type="file"
+                  accept="image/*"
+                  onChange={handleUploadDok}
+                  disabled={busyDok}
+                  className="hidden"
+                />
+              </label>
+            </div>
+          </div>
+
+          {dokList.length > 0 && (
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-2">
+              {dokList.map((dok) => (
+                <div key={dok.id} className="rounded-2xl border border-[#E2E8F0] overflow-hidden bg-[#FCFCFE]">
+                  <div className="aspect-[4/3] bg-[#EEF2F8] overflow-hidden">
+                    <img src={dok.data_url} alt={dok.judul} className="w-full h-full object-cover" />
+                  </div>
+                  <div className="p-2 flex items-center justify-between gap-1">
+                    <span className="text-[11px] text-[#0B1220] tru-clip">{dok.judul || 'Dokumentasi'}</span>
+                    <button
+                      type="button"
+                      disabled={busyDok}
+                      onClick={() => handleDeleteDok(dok.id)}
+                      className="w-7 h-7 rounded-full bg-[#FDE7E5] text-[#C5221F] flex items-center justify-center border-0 cursor-pointer shrink-0"
+                      title="Hapus foto"
+                    >
+                      <TruIcon name="trash" size={13} />
+                    </button>
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+      </div>
     </div>
   );
 };
@@ -4530,11 +4695,15 @@ const TruLaporanWaliPage = ({ eventConfig, localSuhun, localDonatur, localKas, o
   const [countdown, setCountdown] = useState(() => tru_compute_countdown(eventConfig.eventDate));
   const [showIkutPopup, setShowIkutPopup] = useState(false);
   const [copiedShare, setCopiedShare] = useState(false);
+  const [previewDok, setPreviewDok] = useState(null);
   const [reportData, setReportData] = useState({
     rows: [],
     totalMasuk: 0,
     totalKeluar: 0,
-    saldoAkhir: 0
+    saldoAkhir: 0,
+    suhunCount: 0,
+    donaturCount: 0,
+    dokumentasi: []
   });
   const localRef = React.useRef({ localSuhun, localDonatur, localKas });
   localRef.current = { localSuhun, localDonatur, localKas };
@@ -4581,7 +4750,10 @@ const TruLaporanWaliPage = ({ eventConfig, localSuhun, localDonatur, localKas, o
           rows: formattedRows,
           totalMasuk: Number(serverReport.totalMasuk) || 0,
           totalKeluar: Number(serverReport.totalKeluar) || 0,
-          saldoAkhir: Number(serverReport.saldoAkhir) || 0
+          saldoAkhir: Number(serverReport.saldoAkhir) || 0,
+          suhunCount: Number(serverReport.suhunCount) || 0,
+          donaturCount: Number(serverReport.donaturCount) || 0,
+          dokumentasi: Array.isArray(serverReport.dokumentasi) ? serverReport.dokumentasi : []
         });
         setSourceInfo('Data langsung dari pembukuan panitia');
         setLoading(false);
@@ -4766,6 +4938,24 @@ const TruLaporanWaliPage = ({ eventConfig, localSuhun, localDonatur, localKas, o
                 </span>
               </div>
             </div>
+
+            {/* Jumlah Partisipasi Suhun & Donatur */}
+            <div className="flex flex-wrap items-center gap-2 pt-1 text-xs text-[#EDF4FF]">
+              <span
+                className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full font-medium"
+                style={{ backgroundColor: 'rgba(255,255,255,0.14)' }}
+              >
+                <TruIcon name="users" size={13} />
+                <span>Wali Santri: <strong className="tru-num">{reportData.suhunCount} Suhun</strong></span>
+              </span>
+              <span
+                className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full font-medium"
+                style={{ backgroundColor: 'rgba(255,255,255,0.14)' }}
+              >
+                <TruIcon name="heart" size={13} />
+                <span>Donatur: <strong className="tru-num">{reportData.donaturCount} Donatur</strong></span>
+              </span>
+            </div>
           </div>
         </div>
 
@@ -4849,7 +5039,81 @@ const TruLaporanWaliPage = ({ eventConfig, localSuhun, localDonatur, localKas, o
             )}
           </div>
         </div>
+
+        {/* Dokumentasi Kegiatan Laporan */}
+        {reportData.dokumentasi && reportData.dokumentasi.length > 0 && (
+          <div className="tru-card-tray">
+            <div className="tru-card space-y-3">
+              <div className="flex items-center justify-between gap-2">
+                <h2 className="tru-heading text-base font-semibold text-[#0B1220] m-0">
+                  Dokumentasi Kegiatan
+                </h2>
+                <span className="tru-chip tru-chip--neutral tru-num">
+                  {reportData.dokumentasi.length} Foto
+                </span>
+              </div>
+              <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3">
+                {reportData.dokumentasi.map((dok) => (
+                  <button
+                    key={dok.id}
+                    type="button"
+                    onClick={() => setPreviewDok(dok)}
+                    className="group text-left rounded-2xl overflow-hidden border border-[#E2E8F0] bg-[#FCFCFE] p-0 cursor-pointer"
+                  >
+                    <div className="aspect-[4/3] overflow-hidden bg-[#EEF2F8]">
+                      <img
+                        src={dok.data_url}
+                        alt={dok.judul || 'Dokumentasi Kegiatan'}
+                        loading="lazy"
+                        className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
+                      />
+                    </div>
+                    {dok.judul && (
+                      <div className="p-2 text-xs font-medium text-[#0B1220] tru-clip">
+                        {dok.judul}
+                      </div>
+                    )}
+                  </button>
+                ))}
+              </div>
+            </div>
+          </div>
+        )}
       </main>
+
+      {previewDok && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center p-4"
+          style={{ backgroundColor: 'rgba(11, 18, 32, 0.78)' }}
+          onClick={() => setPreviewDok(null)}
+          role="dialog"
+          aria-modal="true"
+        >
+          <div
+            className="w-full max-w-lg rounded-3xl bg-white p-4 space-y-3 shadow-2xl"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-xs sm:text-sm font-medium text-[#0B1220] tru-clip">
+                {previewDok.judul || 'Dokumentasi Kegiatan'}
+              </span>
+              <button
+                type="button"
+                onClick={() => setPreviewDok(null)}
+                className="w-8 h-8 rounded-full bg-[#EEF2F8] text-[#0B1220] flex items-center justify-center border-0 cursor-pointer shrink-0"
+                aria-label="Tutup foto"
+              >
+                <TruIcon name="close" size={16} />
+              </button>
+            </div>
+            <img
+              src={previewDok.data_url}
+              alt={previewDok.judul || 'Dokumentasi Kegiatan'}
+              className="w-full max-h-[75vh] object-contain rounded-2xl bg-[#FCFCFE]"
+            />
+          </div>
+        </div>
+      )}
 
       <footer className="tru-container mt-10 pt-5 border-t border-[#E2E8F0] text-center text-xs text-[#5A6475]">
         <p className="m-0">
