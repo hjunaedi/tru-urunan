@@ -4723,6 +4723,7 @@ const TruLaporanWaliPage = ({ eventConfig, localSuhun, localDonatur, localKas, o
     saldoAkhir: 0,
     suhunCount: 0,
     donaturCount: 0,
+    totalDonatur: 0,
     dokumentasi: []
   });
   const localRef = React.useRef({ localSuhun, localDonatur, localKas });
@@ -4772,6 +4773,9 @@ const TruLaporanWaliPage = ({ eventConfig, localSuhun, localDonatur, localKas, o
         const computedDonaturCount = typeof serverReport.donaturCount === 'number'
           ? serverReport.donaturCount
           : formattedRows.filter((r) => String(r.keterangan || '').startsWith('Donatur:')).length;
+        const computedTotalDonatur = formattedRows
+          .filter((r) => String(r.keterangan || '').startsWith('Donatur:'))
+          .reduce((acc, r) => acc + (Number(r.pemasukan) || 0), 0);
 
         setReportData({
           rows: formattedRows,
@@ -4780,6 +4784,7 @@ const TruLaporanWaliPage = ({ eventConfig, localSuhun, localDonatur, localKas, o
           saldoAkhir: Number(serverReport.saldoAkhir) || 0,
           suhunCount: computedSuhunCount,
           donaturCount: computedDonaturCount,
+          totalDonatur: computedTotalDonatur,
           dokumentasi: Array.isArray(serverReport.dokumentasi) ? serverReport.dokumentasi : []
         });
         setSourceInfo('Data langsung dari pembukuan panitia');
@@ -4793,7 +4798,8 @@ const TruLaporanWaliPage = ({ eventConfig, localSuhun, localDonatur, localKas, o
     // Fallback ke data lokal perangkat (tetap disensor ***)
     const curLocal = localRef.current;
     const localMasked = tru_build_masked_ledger_rows(curLocal.localSuhun, curLocal.localDonatur, curLocal.localKas);
-    setReportData(localMasked);
+    const localTotalDonatur = (curLocal.localDonatur || []).reduce((acc, d) => acc + (Number(d.nominal) || 0), 0);
+    setReportData(Object.assign({}, localMasked, { totalDonatur: localTotalDonatur }));
     setSourceInfo(
       localMasked.rows.length > 0
         ? 'Data cadangan perangkat lokal'
@@ -4998,7 +5004,7 @@ const TruLaporanWaliPage = ({ eventConfig, localSuhun, localDonatur, localKas, o
                 style={{ backgroundColor: 'rgba(255,255,255,0.14)' }}
               >
                 <TruIcon name="heart" size={13} />
-                <span>Donatur: <strong className="tru-num">{reportData.donaturCount} Donatur</strong></span>
+                <span>Donatur: <strong className="tru-num">{reportData.donaturCount} Donatur · {tru_format_idr(reportData.totalDonatur)}</strong></span>
               </span>
               <button
                 type="button"
