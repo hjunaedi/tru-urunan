@@ -4722,6 +4722,7 @@ const TruLaporanWaliPage = ({ eventConfig, localSuhun, localDonatur, localKas, o
     totalKeluar: 0,
     saldoAkhir: 0,
     suhunCount: 0,
+    totalUrunan: 0,
     donaturCount: 0,
     totalDonatur: 0,
     dokumentasi: []
@@ -4770,6 +4771,9 @@ const TruLaporanWaliPage = ({ eventConfig, localSuhun, localDonatur, localKas, o
         const computedSuhunCount = typeof serverReport.suhunCount === 'number'
           ? serverReport.suhunCount
           : formattedRows.filter((r) => String(r.keterangan || '').startsWith('Urunan Suhun:')).length;
+        const computedTotalUrunan = formattedRows
+          .filter((r) => String(r.keterangan || '').startsWith('Urunan Suhun:'))
+          .reduce((acc, r) => acc + (Number(r.pemasukan) || 0), 0);
         const computedDonaturCount = typeof serverReport.donaturCount === 'number'
           ? serverReport.donaturCount
           : formattedRows.filter((r) => String(r.keterangan || '').startsWith('Donatur:')).length;
@@ -4783,6 +4787,7 @@ const TruLaporanWaliPage = ({ eventConfig, localSuhun, localDonatur, localKas, o
           totalKeluar: Number(serverReport.totalKeluar) || 0,
           saldoAkhir: Number(serverReport.saldoAkhir) || 0,
           suhunCount: computedSuhunCount,
+          totalUrunan: computedTotalUrunan,
           donaturCount: computedDonaturCount,
           totalDonatur: computedTotalDonatur,
           dokumentasi: Array.isArray(serverReport.dokumentasi) ? serverReport.dokumentasi : []
@@ -4798,8 +4803,9 @@ const TruLaporanWaliPage = ({ eventConfig, localSuhun, localDonatur, localKas, o
     // Fallback ke data lokal perangkat (tetap disensor ***)
     const curLocal = localRef.current;
     const localMasked = tru_build_masked_ledger_rows(curLocal.localSuhun, curLocal.localDonatur, curLocal.localKas);
+    const localTotalUrunan = (curLocal.localSuhun || []).reduce((acc, s) => acc + (Number(s.nominal_dibayar) || 0), 0);
     const localTotalDonatur = (curLocal.localDonatur || []).reduce((acc, d) => acc + (Number(d.nominal) || 0), 0);
-    setReportData(Object.assign({}, localMasked, { totalDonatur: localTotalDonatur }));
+    setReportData(Object.assign({}, localMasked, { totalUrunan: localTotalUrunan, totalDonatur: localTotalDonatur }));
     setSourceInfo(
       localMasked.rows.length > 0
         ? 'Data cadangan perangkat lokal'
@@ -4997,7 +5003,7 @@ const TruLaporanWaliPage = ({ eventConfig, localSuhun, localDonatur, localKas, o
                 style={{ backgroundColor: 'rgba(255,255,255,0.14)' }}
               >
                 <TruIcon name="users" size={13} />
-                <span>Wali Santri: <strong className="tru-num">{reportData.suhunCount} Suhun</strong></span>
+                <span>Wali Santri: <strong className="tru-num">{reportData.suhunCount} Suhun · {tru_format_idr(reportData.totalUrunan)}</strong></span>
               </span>
               <span
                 className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full font-medium"
