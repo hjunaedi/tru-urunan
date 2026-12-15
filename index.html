@@ -370,6 +370,26 @@ body.tru-body {
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+
+@keyframes tru_nod {
+  0%, 100% { transform: translateY(0) rotate(0deg); }
+  50% { transform: translateY(-2px) rotate(3deg); }
+}
+
+@keyframes tru_sway {
+  0%, 100% { transform: rotate(-4deg); }
+  50% { transform: rotate(4deg); }
+}
+
+.tru-anim-nod {
+  animation: tru_nod 2.6s ease-in-out infinite;
+  transform-origin: center bottom;
+}
+
+.tru-anim-sway {
+  animation: tru_sway 3.4s ease-in-out infinite;
+  transform-origin: top center;
+}
 /* /#T:C02 */
 
   </style>
@@ -3273,12 +3293,12 @@ const TruHomePage = ({
               </button>
               <button
                 type="button"
-                onClick={onCopyWaliLink}
+                onClick={() => window.open(tru_build_wali_share_url(), '_blank', 'noopener,noreferrer')}
                 className="inline-flex items-center gap-2 h-11 px-4 rounded-full text-sm font-medium border-0 cursor-pointer transition-transform active:scale-95"
                 style={{ backgroundColor: 'rgba(255,255,255,0.2)', color: '#FFFFFF' }}
               >
                 <TruIcon name="users" size={16} />
-                <span>Salin Link Laporan Wali Santri</span>
+                <span>Buka Laporan Wali Santri</span>
               </button>
             </div>
           </div>
@@ -4874,13 +4894,31 @@ const TruLaporanWaliPage = ({ eventConfig, localSuhun, localDonatur, localKas, o
               <span className="text-xs text-[#EDF4FF] opacity-90">{sourceInfo}</span>
             </div>
 
-            <div>
-              <h1 className="tru-heading text-lg sm:text-xl font-semibold text-white m-0">
-                {eventConfig.eventTitle}
-              </h1>
-              <p className="text-xs text-[#EDF4FF] m-0 mt-1 opacity-90">
-                Transparansi kas urunan (pemasukan &amp; pengeluaran)
-              </p>
+            <div className="flex items-start justify-between gap-3">
+              <div>
+                <h1 className="tru-heading text-lg sm:text-xl font-semibold text-white m-0">
+                  {eventConfig.eventTitle}
+                </h1>
+                <p className="text-xs text-[#EDF4FF] m-0 mt-1 opacity-90">
+                  Transparansi kas urunan (pemasukan &amp; pengeluaran)
+                </p>
+              </div>
+              {/* Animasi Lucu Santri & Lentera Pesantren */}
+              <div className="flex items-center gap-1.5 shrink-0" aria-hidden="true">
+                <svg width="26" height="34" viewBox="0 0 26 34" className="tru-anim-sway opacity-90">
+                  <line x1="13" y1="0" x2="13" y2="7" stroke="#FDE68A" strokeWidth="1.5" />
+                  <path d="M7 10C7 7.5 19 7.5 19 10L20 22C20 25 6 25 6 22Z" fill="#FEF3C7" fillOpacity="0.9" stroke="#FDE68A" strokeWidth="1.2" />
+                  <circle cx="13" cy="16" r="3" fill="#F59E0B" />
+                </svg>
+                <svg width="38" height="38" viewBox="0 0 40 40" className="tru-anim-nod">
+                  <circle cx="20" cy="22" r="11" fill="#FDE68A" />
+                  <path d="M10 17C10 11.5 30 11.5 30 17Z" fill="#0B1220" />
+                  <rect x="9" y="16" width="22" height="3" rx="1.5" fill="#1E293B" />
+                  <circle cx="16.5" cy="22" r="1.4" fill="#0B1220" />
+                  <circle cx="23.5" cy="22" r="1.4" fill="#0B1220" />
+                  <path d="M17 26.5C18.5 28 21.5 28 23 26.5" stroke="#0B1220" strokeWidth="1.5" strokeLinecap="round" fill="none" />
+                </svg>
+              </div>
             </div>
 
             {/* Hitung Mundur Menuju Hari Pelaksanaan */}
@@ -4955,6 +4993,18 @@ const TruLaporanWaliPage = ({ eventConfig, localSuhun, localDonatur, localKas, o
                 <TruIcon name="heart" size={13} />
                 <span>Donatur: <strong className="tru-num">{reportData.donaturCount} Donatur</strong></span>
               </span>
+              <button
+                type="button"
+                onClick={() => {
+                  const el = document.getElementById('tru-dokumentasi');
+                  if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                }}
+                className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full font-medium border-0 cursor-pointer text-white transition-transform active:scale-95"
+                style={{ backgroundColor: 'rgba(11, 18, 32, 0.35)' }}
+              >
+                <TruIcon name="calendar" size={13} />
+                <span>Lihat Dokumentasi</span>
+              </button>
             </div>
           </div>
         </div>
@@ -5041,17 +5091,17 @@ const TruLaporanWaliPage = ({ eventConfig, localSuhun, localDonatur, localKas, o
         </div>
 
         {/* Dokumentasi Kegiatan Laporan */}
-        {reportData.dokumentasi && reportData.dokumentasi.length > 0 && (
-          <div className="tru-card-tray">
-            <div className="tru-card space-y-3">
-              <div className="flex items-center justify-between gap-2">
-                <h2 className="tru-heading text-base font-semibold text-[#0B1220] m-0">
-                  Dokumentasi Kegiatan
-                </h2>
-                <span className="tru-chip tru-chip--neutral tru-num">
-                  {reportData.dokumentasi.length} Foto
-                </span>
-              </div>
+        <div id="tru-dokumentasi" className="tru-card-tray">
+          <div className="tru-card space-y-3">
+            <div className="flex items-center justify-between gap-2">
+              <h2 className="tru-heading text-base font-semibold text-[#0B1220] m-0">
+                Dokumentasi Kegiatan
+              </h2>
+              <span className="tru-chip tru-chip--neutral tru-num">
+                {reportData.dokumentasi ? reportData.dokumentasi.length : 0} Foto
+              </span>
+            </div>
+            {reportData.dokumentasi && reportData.dokumentasi.length > 0 ? (
               <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3">
                 {reportData.dokumentasi.map((dok) => (
                   <button
@@ -5076,9 +5126,13 @@ const TruLaporanWaliPage = ({ eventConfig, localSuhun, localDonatur, localKas, o
                   </button>
                 ))}
               </div>
-            </div>
+            ) : (
+              <div className="p-6 text-center rounded-2xl bg-[#EEF2F8] text-xs sm:text-sm text-[#5A6475]">
+                Belum ada foto dokumentasi kegiatan yang diunggah panitia.
+              </div>
+            )}
           </div>
-        )}
+        </div>
       </main>
 
       {previewDok && (
@@ -5115,14 +5169,21 @@ const TruLaporanWaliPage = ({ eventConfig, localSuhun, localDonatur, localKas, o
         </div>
       )}
 
-      <footer className="tru-container mt-10 pt-5 border-t border-[#E2E8F0] text-center text-xs text-[#5A6475]">
+      <footer className="tru-container mt-10 pt-5 border-t border-[#E2E8F0] text-center text-xs text-[#5A6475] space-y-1.5">
         <p className="m-0">
           {TRU_APP_NAME} v{TRU_APP_VERSION} · {eventConfig.institutionName}
         </p>
-        <p className="m-0 mt-1">
+        <p className="m-0">
           Dikembangkan oleh{' '}
           <a href={TRU_DEV_URL} target="_blank" rel="noopener noreferrer" className="text-[#1257E3] underline">
             {TRU_ORG_NAME}
+          </a>
+          {' · '}
+          <a
+            href={window.location.origin + window.location.pathname}
+            className="inline-flex items-center gap-1 text-[#1257E3] font-medium underline"
+          >
+            Login Panitia
           </a>
         </p>
       </footer>
