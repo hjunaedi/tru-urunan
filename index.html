@@ -1444,11 +1444,13 @@ function tru_escape_xml(val) {
 function tru_build_ledger_rows(suhunList, donaturList, kasList) {
   const rawEntries = [];
 
+  let suhunCount = 0;
   let totalUrunan = 0;
   // 1. Pemasukan dari Urunan Wali Santri (hanya yang nominal > 0)
   (suhunList || []).forEach((s) => {
     const nom = Number(s.nominal_dibayar) || 0;
     if (nom > 0) {
+      suhunCount++;
       totalUrunan += nom;
       const santriInfo = s.daftar_santri ? ` (${s.daftar_santri})` : '';
       const viaInfo = s.perantara_setor ? ` - ${s.perantara_setor}` : '';
