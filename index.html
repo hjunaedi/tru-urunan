@@ -4766,13 +4766,20 @@ const TruLaporanWaliPage = ({ eventConfig, localSuhun, localDonatur, localKas, o
           saldo: Number(r.saldo) || 0
         }));
 
+        const computedSuhunCount = typeof serverReport.suhunCount === 'number'
+          ? serverReport.suhunCount
+          : formattedRows.filter((r) => String(r.keterangan || '').startsWith('Urunan Suhun:')).length;
+        const computedDonaturCount = typeof serverReport.donaturCount === 'number'
+          ? serverReport.donaturCount
+          : formattedRows.filter((r) => String(r.keterangan || '').startsWith('Donatur:')).length;
+
         setReportData({
           rows: formattedRows,
           totalMasuk: Number(serverReport.totalMasuk) || 0,
           totalKeluar: Number(serverReport.totalKeluar) || 0,
           saldoAkhir: Number(serverReport.saldoAkhir) || 0,
-          suhunCount: Number(serverReport.suhunCount) || 0,
-          donaturCount: Number(serverReport.donaturCount) || 0,
+          suhunCount: computedSuhunCount,
+          donaturCount: computedDonaturCount,
           dokumentasi: Array.isArray(serverReport.dokumentasi) ? serverReport.dokumentasi : []
         });
         setSourceInfo('Data langsung dari pembukuan panitia');
