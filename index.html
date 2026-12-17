@@ -10,15 +10,15 @@
   <meta property="og:title" content="Tru Urunan — Kas &amp; Laporan Wali Santri Ponpes Raudhatut Thalibin"/>
   <meta property="og:description" content="Transparansi catatan iuran, donatur, dan kas panitia Isra Mi'raj Ponpes Raudhatut Thalibin."/>
   <meta property="og:url" content="https://urunan.pointru.com/"/>
-  <meta property="og:image" content="https://urunan.pointru.com/og-share.jpg"/>
-  <meta property="og:image:secure_url" content="https://urunan.pointru.com/og-share.jpg"/>
+  <meta property="og:image" content="https://urunan.pointru.com/og-share.jpg?v=3"/>
+  <meta property="og:image:secure_url" content="https://urunan.pointru.com/og-share.jpg?v=3"/>
   <meta property="og:image:type" content="image/jpeg"/>
   <meta property="og:image:width" content="1200"/>
   <meta property="og:image:height" content="630"/>
   <meta name="twitter:card" content="summary_large_image"/>
   <meta name="twitter:title" content="Tru Urunan — Kas &amp; Laporan Wali Santri Ponpes Raudhatut Thalibin"/>
   <meta name="twitter:description" content="Transparansi catatan iuran, donatur, dan kas panitia Isra Mi'raj Ponpes Raudhatut Thalibin."/>
-  <meta name="twitter:image" content="https://urunan.pointru.com/og-share.jpg"/>
+  <meta name="twitter:image" content="https://urunan.pointru.com/og-share.jpg?v=3"/>
   <title>Tru Urunan v1.0.0 — Kas Urunan Isra Mi'raj Ponpes Raudhatut Thalibin</title>
   <link rel="preconnect" href="https://fonts.googleapis.com"/>
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
@@ -389,6 +389,19 @@ body.tru-body {
 .tru-anim-sway {
   animation: tru_sway 3.4s ease-in-out infinite;
   transform-origin: top center;
+}
+
+@keyframes tru_petal_fall {
+  0% { transform: translateY(-10vh) rotate(0deg); opacity: 0.95; }
+  100% { transform: translateY(105vh) rotate(360deg); opacity: 0.15; }
+}
+
+.tru-petal {
+  position: absolute;
+  top: -8vh;
+  animation-name: tru_petal_fall;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
 }
 /* /#T:C02 */
 
@@ -4747,6 +4760,19 @@ function tru_compute_countdown(eventDateStr) {
 }
 
 /**
+ * Menentukan fase acara terhadap tanggal hari ini ('before' | 'today' | 'after')
+ * @param {string} eventDateStr
+ * @returns {'before' | 'today' | 'after'}
+ */
+function tru_get_event_phase(eventDateStr) {
+  const eventKey = tru_normalize_date_key(eventDateStr) || '2026-12-19';
+  const todayKey = tru_today_iso();
+  if (todayKey === eventKey) return 'today';
+  if (todayKey > eventKey) return 'after';
+  return 'before';
+}
+
+/**
  * Format tanggal lokal Indonesia lengkap (tanggal bulan tahun, contoh: 19 Desember 2026)
  * @param {string} dateStr
  * @returns {string}
@@ -4768,6 +4794,7 @@ const TruLaporanWaliPage = ({ eventConfig, localSuhun, localDonatur, localKas, o
   const [sourceInfo, setSourceInfo] = useState('');
   const [errorNote, setErrorNote] = useState('');
   const [countdown, setCountdown] = useState(() => tru_compute_countdown(eventConfig.eventDate));
+  const eventPhase = tru_get_event_phase(eventConfig.eventDate);
   const [showIkutPopup, setShowIkutPopup] = useState(false);
   const [copiedShare, setCopiedShare] = useState(false);
   const [previewDok, setPreviewDok] = useState(null);
@@ -4876,10 +4903,32 @@ const TruLaporanWaliPage = ({ eventConfig, localSuhun, localDonatur, localKas, o
   const handleShareReport = async () => {
     const shareUrl = tru_build_wali_share_url();
     const shareTitle = `Laporan Keuangan Wali Santri - ${eventConfig.institutionName}`;
-    const shareText = `Rekap transparansi kas urunan ${eventConfig.eventTitle}`;
+    const waktuText = countdown.done
+      ? `acara ${tru_format_date_full(eventConfig.eventDate)}`
+      : `tinggal ${countdown.days} Hari lagi (${tru_format_date_full(eventConfig.eventDate)})`;
+    const shareText = [
+      `Assalamu'alaikum Wr. Wb.`,
+      ``,
+      `Menuju ${eventConfig.eventTitle} ${eventConfig.institutionName} — ${waktuText}.`,
+      ``,
+      `Ringkasan Kas Sementara (estimasi, dimungkinkan ada perubahan):`,
+      `• Urunan Wali Santri: ${tru_format_idr(reportData.totalUrunan)} (${reportData.suhunCount} Suhun)`,
+      `• Donatur: ${tru_format_idr(reportData.totalDonatur)} (${reportData.donaturCount} Donatur)`,
+      `• Total Pemasukan: ${tru_format_idr(reportData.totalMasuk)}`,
+      `• Pengeluaran: ${tru_format_idr(reportData.totalKeluar)}`,
+      `• Sisa Saldo (siap digunakan kapan saja): ${tru_format_idr(reportData.saldoAkhir)}`,
+      ``,
+      `Catatan: Uang yang dikeluarkan tersebut tidak serta merta sudah dibelanjakan seluruhnya karena acaranya belum berlangsung, melainkan sebagai upaya mengatur keuangan agar setiap pos sudah ada porsinya masing-masing sehingga ketemu cukup atau tidaknya.`,
+      ``,
+      `Untuk melihat rinciannya, silakan klik link berikut lalu pilih "Buka Tautan":`,
+      shareUrl,
+      ``,
+      `Bagi Bapak/Ibu yang memiliki saran, masukan, atau keinginan untuk lebih memeriahkan acara, silakan langsung diutarakan. Jazakumullahu khairan katsiran.`
+    ].join('\n');
+
     try {
       if (navigator.share) {
-        await navigator.share({ title: shareTitle, text: shareText, url: shareUrl });
+        await navigator.share({ title: shareTitle, text: shareText });
         return;
       }
     } catch (e) {
@@ -4887,10 +4936,10 @@ const TruLaporanWaliPage = ({ eventConfig, localSuhun, localDonatur, localKas, o
     }
     try {
       if (navigator.clipboard && navigator.clipboard.writeText) {
-        await navigator.clipboard.writeText(shareUrl);
+        await navigator.clipboard.writeText(shareText);
       } else {
-        const tmp = document.createElement('input');
-        tmp.value = shareUrl;
+        const tmp = document.createElement('textarea');
+        tmp.value = shareText;
         document.body.appendChild(tmp);
         tmp.select();
         document.execCommand('copy');
@@ -4899,12 +4948,39 @@ const TruLaporanWaliPage = ({ eventConfig, localSuhun, localDonatur, localKas, o
       setCopiedShare(true);
       setTimeout(() => setCopiedShare(false), 2500);
     } catch (e) {
-      window.prompt('Salin link laporan wali santri:', shareUrl);
+      window.prompt('Salin pesan laporan wali santri:', shareText);
     }
   };
 
   return (
     <div className="min-h-screen flex flex-col pb-24">
+      {/* Taburan Bunga Lembut Saat Hari-H Acara */}
+      {eventPhase === 'today' && (
+        <div className="fixed inset-0 z-40 pointer-events-none overflow-hidden" aria-hidden="true">
+          {[
+            { left: '8%', delay: '0s', dur: '7s', color: '#FDE68A' },
+            { left: '18%', delay: '1.5s', dur: '8.5s', color: '#FBCFE8' },
+            { left: '30%', delay: '0.7s', dur: '6.8s', color: '#A7F3D0' },
+            { left: '44%', delay: '2.2s', dur: '9s', color: '#FDE68A' },
+            { left: '58%', delay: '0.4s', dur: '7.5s', color: '#FBCFE8' },
+            { left: '72%', delay: '1.8s', dur: '8s', color: '#BFDBFE' },
+            { left: '84%', delay: '1.1s', dur: '6.5s', color: '#FDE68A' },
+            { left: '93%', delay: '2.6s', dur: '8.8s', color: '#FBCFE8' }
+          ].map((p, idx) => (
+            <span
+              key={idx}
+              className="tru-petal inline-block w-3 h-3 rounded-full"
+              style={{
+                left: p.left,
+                animationDelay: p.delay,
+                animationDuration: p.dur,
+                backgroundColor: p.color,
+                borderRadius: '60% 40% 60% 40%'
+              }}
+            />
+          ))}
+        </div>
+      )}
       {/* Header Publik Minimalis Tanpa Menu Pengaturan */}
       <header className="pt-3 pb-2 px-3 md:px-6">
         <div
@@ -5003,9 +5079,18 @@ const TruLaporanWaliPage = ({ eventConfig, localSuhun, localDonatur, localKas, o
               <div className="text-[11px] uppercase tracking-wider text-[#EDF4FF] opacity-85 mb-2 font-medium">
                 Waktu Mundur Menuju Acara
               </div>
-              {countdown.done ? (
-                <div className="text-sm font-semibold text-white">
-                  Acara Sedang Berlangsung / Telah Dilaksanakan
+              {eventPhase === 'after' ? (
+                <div className="space-y-1">
+                  <div className="text-sm sm:text-base font-semibold text-[#FDE68A]">
+                    Alhamdulillah, Acara Telah Terlaksana dengan Lancar
+                  </div>
+                  <p className="text-xs text-[#EDF4FF] m-0 leading-relaxed">
+                    Jazakumullahu khairan katsiran kepada seluruh Wali Santri, para Donatur, Guru Ngaji, serta segenap Panitia atas doa, tenaga, dan dukungannya.
+                  </p>
+                </div>
+              ) : countdown.done ? (
+                <div className="text-sm font-semibold text-[#FDE68A]">
+                  Hari Pelaksanaan Acara! Semoga Berkah &amp; Lancar
                 </div>
               ) : (
                 <div className="grid grid-cols-4 gap-2 text-center">
@@ -5102,7 +5187,11 @@ const TruLaporanWaliPage = ({ eventConfig, localSuhun, localDonatur, localKas, o
             </div>
 
             {loading ? (
-              <div className="p-4 space-y-2.5">
+              <div className="p-6 space-y-3">
+                <div className="flex items-center justify-center gap-2.5 p-3 rounded-2xl bg-[#DCEBFD]/70 text-[#1257E3] text-xs sm:text-sm font-semibold">
+                  <TruIcon name="sync" size={16} className="animate-spin shrink-0" />
+                  <span>Tunggu lagi loading, sedang mengambil data...</span>
+                </div>
                 <div className="tru-skeleton h-10 w-full" />
                 <div className="tru-skeleton h-10 w-full" />
                 <div className="tru-skeleton h-10 w-full" />
