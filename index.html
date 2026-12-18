@@ -4903,27 +4903,61 @@ const TruLaporanWaliPage = ({ eventConfig, localSuhun, localDonatur, localKas, o
   const handleShareReport = async () => {
     const shareUrl = tru_build_wali_share_url();
     const shareTitle = `Laporan Keuangan Wali Santri - ${eventConfig.institutionName}`;
-    const waktuText = countdown.done
-      ? `acara ${tru_format_date_full(eventConfig.eventDate)}`
-      : `tinggal ${countdown.days} Hari lagi (${tru_format_date_full(eventConfig.eventDate)})`;
+    const maskYbs = (txt) => String(txt || '').replace(/\*\*\*/g, '(Ybs.)');
+
+    const pemasukanLines = (reportData.rows || [])
+      .filter((r) => Number(r.pemasukan) > 0)
+      .map((r, i) => `${i + 1}. ${r.tanggal} | ${maskYbs(r.keterangan)} : ${tru_format_idr(r.pemasukan)}`);
+    const pengeluaranLines = (reportData.rows || [])
+      .filter((r) => Number(r.pengeluaran) > 0)
+      .map((r, i) => `${i + 1}. ${r.tanggal} | ${maskYbs(r.keterangan)} : ${tru_format_idr(r.pengeluaran)}`);
+
+    const headerStatus = eventPhase === 'after'
+      ? `Alhamdulillah, ${eventConfig.eventTitle} ${eventConfig.institutionName} (${tru_format_date_full(eventConfig.eventDate)}) telah terlaksana dengan lancar.`
+      : eventPhase === 'today'
+      ? `Hari ini adalah pelaksanaan ${eventConfig.eventTitle} ${eventConfig.institutionName} (${tru_format_date_full(eventConfig.eventDate)}).`
+      : `Menuju ${eventConfig.eventTitle} ${eventConfig.institutionName} — tinggal ${countdown.days} Hari lagi (${tru_format_date_full(eventConfig.eventDate)}).`;
+
+    const summaryTitle = eventPhase === 'after'
+      ? `*Laporan Akhir Kas Kegiatan (Data Fix / Final):*`
+      : `*Ringkasan Kas Sementara (estimasi, dimungkinkan ada perubahan):*`;
+
+    const noteLine = eventPhase === 'after'
+      ? `Catatan: Seluruh rincian pemasukan dan pengeluaran sudah final. Nota/bon serta laporan yang ditulis tangan dari penanggung jawab tersedia pada bagian Dokumentasi.`
+      : `Catatan: Uang yang dikeluarkan tersebut tidak serta merta sudah dibelanjakan seluruhnya karena acaranya belum berlangsung, melainkan sebagai upaya mengatur keuangan agar setiap pos sudah ada porsinya masing-masing sehingga ketemu cukup atau tidaknya.`;
+
+    const linkIntro = eventPhase === 'after'
+      ? `Untuk melihat rincian lengkap, nota/bon, dan laporan dokumentasi, silakan klik link berikut lalu pilih "Buka Tautan":`
+      : `Untuk melihat rincian & foto dokumentasi, silakan klik link berikut lalu pilih "Buka Tautan":`;
+
+    const closingLine = eventPhase === 'after'
+      ? `Jazakumullahu khairan katsiran kepada seluruh Wali Santri, para Donatur, Guru Ngaji, serta segenap Panitia atas doa, tenaga, dan dukungannya.`
+      : `Bagi Bapak/Ibu yang memiliki saran, masukan, atau keinginan untuk lebih memeriahkan acara, silakan langsung diutarakan. Jazakumullahu khairan katsiran.`;
+
     const shareText = [
       `Assalamu'alaikum Wr. Wb.`,
       ``,
-      `Menuju ${eventConfig.eventTitle} ${eventConfig.institutionName} — ${waktuText}.`,
+      headerStatus,
       ``,
-      `Ringkasan Kas Sementara (estimasi, dimungkinkan ada perubahan):`,
+      summaryTitle,
       `• Urunan Wali Santri: ${tru_format_idr(reportData.totalUrunan)} (${reportData.suhunCount} Suhun)`,
       `• Donatur: ${tru_format_idr(reportData.totalDonatur)} (${reportData.donaturCount} Donatur)`,
       `• Total Pemasukan: ${tru_format_idr(reportData.totalMasuk)}`,
       `• Pengeluaran: ${tru_format_idr(reportData.totalKeluar)}`,
-      `• Sisa Saldo (siap digunakan kapan saja): ${tru_format_idr(reportData.saldoAkhir)}`,
+      `• Sisa Saldo${eventPhase === 'after' ? ' Akhir' : ' (siap digunakan kapan saja)'}: ${tru_format_idr(reportData.saldoAkhir)}`,
       ``,
-      `Catatan: Uang yang dikeluarkan tersebut tidak serta merta sudah dibelanjakan seluruhnya karena acaranya belum berlangsung, melainkan sebagai upaya mengatur keuangan agar setiap pos sudah ada porsinya masing-masing sehingga ketemu cukup atau tidaknya.`,
+      `*Rincian Pemasukan:*`,
+      ...(pemasukanLines.length > 0 ? pemasukanLines : ['- Belum ada pemasukan tercatat']),
       ``,
-      `Untuk melihat rinciannya, silakan klik link berikut lalu pilih "Buka Tautan":`,
+      `*Rincian Pengeluaran:*`,
+      ...(pengeluaranLines.length > 0 ? pengeluaranLines : ['- Belum ada pengeluaran tercatat']),
+      ``,
+      noteLine,
+      ``,
+      linkIntro,
       shareUrl,
       ``,
-      `Bagi Bapak/Ibu yang memiliki saran, masukan, atau keinginan untuk lebih memeriahkan acara, silakan langsung diutarakan. Jazakumullahu khairan katsiran.`
+      closingLine
     ].join('\n');
 
     try {
