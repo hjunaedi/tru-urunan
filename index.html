@@ -4797,6 +4797,8 @@ const TruLaporanWaliPage = ({ eventConfig, localSuhun, localDonatur, localKas, o
   const eventPhase = tru_get_event_phase(eventConfig.eventDate);
   const [showIkutPopup, setShowIkutPopup] = useState(false);
   const [copiedShare, setCopiedShare] = useState(false);
+  const [sharePart2, setSharePart2] = useState('');
+  const [copiedPart2, setCopiedPart2] = useState(false);
   const [previewDok, setPreviewDok] = useState(null);
   const [reportData, setReportData] = useState({
     rows: [],
@@ -4934,7 +4936,14 @@ const TruLaporanWaliPage = ({ eventConfig, localSuhun, localDonatur, localKas, o
       ? `Jazakumullahu khairan katsiran kepada seluruh Wali Santri, para Donatur, Guru Ngaji, serta segenap Panitia atas doa, tenaga, dan dukungannya.`
       : `Bagi Bapak/Ibu yang memiliki saran, masukan, atau keinginan untuk lebih memeriahkan acara, silakan langsung diutarakan. Jazakumullahu khairan katsiran.`;
 
-    const shareText = [
+    const hadrohanTotal = (reportData.rows || [])
+      .filter((r) => Number(r.pemasukan) > 0 && String(r.keterangan || '').toLowerCase().includes('hadrohan'))
+      .reduce((acc, r) => acc + (Number(r.pemasukan) || 0), 0);
+    const hadrohanNote = hadrohanTotal > 0
+      ? `Catatan Donatur Hadrohan: Sebesar ${tru_format_idr(hadrohanTotal)} dikhususkan untuk Dana Tambahan Hadrohan Santri.`
+      : '';
+
+    const part1Lines = [
       `Assalamu'alaikum Wr. Wb.`,
       ``,
       headerStatus,
@@ -4947,10 +4956,13 @@ const TruLaporanWaliPage = ({ eventConfig, localSuhun, localDonatur, localKas, o
       `• Sisa Saldo${eventPhase === 'after' ? ' Akhir' : ' (siap digunakan kapan saja)'}: ${tru_format_idr(reportData.saldoAkhir)}`,
       ``,
       `*Rincian Pemasukan:*`,
-      ...(pemasukanLines.length > 0 ? pemasukanLines : ['- Belum ada pemasukan tercatat']),
-      ``,
+      ...(pemasukanLines.length > 0 ? pemasukanLines : ['- Belum ada pemasukan tercatat'])
+    ];
+
+    const part2Lines = [
       `*Rincian Pengeluaran:*`,
       ...(pengeluaranLines.length > 0 ? pengeluaranLines : ['- Belum ada pengeluaran tercatat']),
+      ...(hadrohanNote ? [``, hadrohanNote] : []),
       ``,
       noteLine,
       ``,
@@ -4958,11 +4970,57 @@ const TruLaporanWaliPage = ({ eventConfig, localSuhun, localDonatur, localKas, o
       shareUrl,
       ``,
       closingLine
-    ].join('\n');
+    ];
 
+    const fullText = [...part1Lines, ``, ...part2Lines].join('\n');
+    const copyOrShare = async (txt, onDone) => {
+      try {
+        if (navigator.share) {
+          await navigator.share({ title: shareTitle, text: txt });
+          return;
+        }
+      } catch (e) {
+        if (e && e.name === 'AbortError') return;
+      }
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          await navigator.clipboard.writeText(txt);
+        } else {
+          const tmp = document.createElement('textarea');
+          tmp.value = txt;
+          document.body.appendChild(tmp);
+          tmp.select();
+          document.execCommand('copy');
+          document.body.removeChild(tmp);
+        }
+        onDone();
+      } catch (e) {
+        window.prompt('Salin pesan laporan wali santri:', txt);
+      }
+    };
+
+    if (fullText.length > 3000) {
+      const msg1 = [...part1Lines, ``, `_(Bersambung ke Chat 2 — Rincian Pengeluaran & Penutup)_`].join('\n');
+      const msg2 = [`*(Lanjutan Laporan — Bagian 2/2)*`, ``, ...part2Lines].join('\n');
+      setSharePart2(msg2);
+      await copyOrShare(msg1, () => {
+        setCopiedShare(true);
+        setTimeout(() => setCopiedShare(false), 3000);
+      });
+    } else {
+      setSharePart2('');
+      await copyOrShare(fullText, () => {
+        setCopiedShare(true);
+        setTimeout(() => setCopiedShare(false), 2500);
+      });
+    }
+  };
+
+  const handleSharePart2 = async () => {
+    if (!sharePart2) return;
     try {
       if (navigator.share) {
-        await navigator.share({ title: shareTitle, text: shareText });
+        await navigator.share({ title: 'Lanjutan Laporan Keuangan Wali Santri', text: sharePart2 });
         return;
       }
     } catch (e) {
@@ -4970,19 +5028,19 @@ const TruLaporanWaliPage = ({ eventConfig, localSuhun, localDonatur, localKas, o
     }
     try {
       if (navigator.clipboard && navigator.clipboard.writeText) {
-        await navigator.clipboard.writeText(shareText);
+        await navigator.clipboard.writeText(sharePart2);
       } else {
         const tmp = document.createElement('textarea');
-        tmp.value = shareText;
+        tmp.value = sharePart2;
         document.body.appendChild(tmp);
         tmp.select();
         document.execCommand('copy');
         document.body.removeChild(tmp);
       }
-      setCopiedShare(true);
-      setTimeout(() => setCopiedShare(false), 2500);
+      setCopiedPart2(true);
+      setTimeout(() => setCopiedPart2(false), 2500);
     } catch (e) {
-      window.prompt('Salin pesan laporan wali santri:', shareText);
+      window.prompt('Salin pesan Chat 2:', sharePart2);
     }
   };
 
@@ -5047,8 +5105,19 @@ const TruLaporanWaliPage = ({ eventConfig, localSuhun, localDonatur, localKas, o
               title="Bagikan link laporan wali santri"
             >
               <TruIcon name={copiedShare ? 'check' : 'share'} size={14} />
-              <span>{copiedShare ? 'Tersalin!' : 'Bagikan'}</span>
+              <span>{copiedShare ? (sharePart2 ? 'Chat 1 Tersalin!' : 'Tersalin!') : 'Bagikan'}</span>
             </button>
+            {sharePart2 && (
+              <button
+                type="button"
+                onClick={handleSharePart2}
+                className="tru-btn-primary h-9 min-h-0 px-3 text-xs"
+                title="Salin lanjutan laporan (Chat 2)"
+              >
+                <TruIcon name={copiedPart2 ? 'check' : 'share'} size={14} />
+                <span>{copiedPart2 ? 'Chat 2 Tersalin!' : 'Salin Chat 2'}</span>
+              </button>
+            )}
             <button
               type="button"
               onClick={loadReport}
